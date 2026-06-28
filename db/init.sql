@@ -1,0 +1,2 @@
+-- Initial DB setup (Flyway will handle schema migration)
+-- This file is only for Docker init; actual schema is in Flyway migrations

@@ -1,0 +1,29 @@
+# Dependencies
+frontend/node_modules/
+backend/.gradle/
+backend/build/
+
+# Next.js
+frontend/.next/
+frontend/out/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Uploads (runtime)
+backend/uploads/
