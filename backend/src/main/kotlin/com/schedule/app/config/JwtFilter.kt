@@ -19,8 +19,8 @@ class JwtFilter(
     override fun doFilterInternal(req: HttpServletRequest, res: HttpServletResponse, chain: FilterChain) {
         val token = req.getHeader("Authorization")?.removePrefix("Bearer ")
         if (token != null && jwtUtil.validateToken(token)) {
-            val userId = jwtUtil.getUserId(token)
-            userRepository.findById(userId).ifPresent { user ->
+            val userSeq = jwtUtil.getUserSeq(token)
+            if (userSeq != null) userRepository.findById(userSeq).ifPresent { user ->
                 val auth = UsernamePasswordAuthenticationToken(
                     user, null, listOf(SimpleGrantedAuthority("ROLE_USER"))
                 )

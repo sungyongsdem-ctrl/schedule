@@ -18,9 +18,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const user = getUser(req)
   if (!user) return NextResponse.json({ message: '인증 필요' }, { status: 401 })
-  const { phone, name } = await req.json()
-  const friendUser = db.users.find(u => u.phone === phone)
-  if (!friendUser) return NextResponse.json({ message: '해당 전화번호로 등록된 사용자가 없습니다' }, { status: 400 })
+  const { friendUserSeq } = await req.json()
+  const friendUser = db.users.find(u => u.id === Number(friendUserSeq) && u.userId)
+  if (!friendUser) return NextResponse.json({ message: '사용자를 찾을 수 없습니다' }, { status: 400 })
   if (friendUser.id === user.id) return NextResponse.json({ message: '자기 자신을 추가할 수 없습니다' }, { status: 400 })
   if (db.friends.find(f => f.userId === user.id && f.friendUserId === friendUser.id))
     return NextResponse.json({ message: '이미 친구입니다' }, { status: 400 })

@@ -37,7 +37,8 @@ export const useScheduleStore = create<ScheduleStore>((set, get) => ({
     const d = new Date(currentDate)
     if (viewMode === 'DAY') d.setDate(d.getDate() - 1)
     else if (viewMode === 'WEEK') d.setDate(d.getDate() - 7)
-    else d.setMonth(d.getMonth() - 1)
+    else if (viewMode === 'MONTH') d.setMonth(d.getMonth() - 1)
+    else d.setFullYear(d.getFullYear() - 1)
     set({ currentDate: d })
   },
   navigateNext: () => {
@@ -45,7 +46,8 @@ export const useScheduleStore = create<ScheduleStore>((set, get) => ({
     const d = new Date(currentDate)
     if (viewMode === 'DAY') d.setDate(d.getDate() + 1)
     else if (viewMode === 'WEEK') d.setDate(d.getDate() + 7)
-    else d.setMonth(d.getMonth() + 1)
+    else if (viewMode === 'MONTH') d.setMonth(d.getMonth() + 1)
+    else d.setFullYear(d.getFullYear() + 1)
     set({ currentDate: d })
   },
   navigateToday: () => set({ currentDate: new Date() }),

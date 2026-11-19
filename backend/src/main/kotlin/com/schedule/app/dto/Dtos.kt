@@ -1,20 +1,122 @@
 package com.schedule.app.dto
 
 import com.schedule.app.domain.*
+import java.time.LocalDateTime
 
 // Auth
-data class RegisterRequest(val name: String, val phone: String, val password: String, val email: String? = null)
-data class LoginRequest(val phone: String, val password: String)
-data class LoginResponse(val token: String, val user: UserDto)
+data class RegisterRequest(
+    val userId: String,
+    val userSeCd: String,
+    val password: String,
+    val userNm: String
+)
+data class LoginRequest(val userId: String, val password: String)
+data class LoginResponse(val token: String, val user: JtsUserDto)
 data class ChangePasswordRequest(val currentPassword: String, val newPassword: String)
-data class UpdateProfileRequest(val name: String?, val phone: String?, val email: String?, val birthDate: String?, val address: String?)
+data class UpdateProfileRequest(
+    val name: String?,
+    val phone: String?,
+    val email: String?,
+    val birthDate: String?,
+    val address: String?,
+    val addressDetail: String? = null,
+    val zip: String? = null
+)
 
 // User
-data class UserDto(val id: Long, val name: String, val phone: String, val email: String?, val birthDate: String?, val address: String?, val profileImage: String?) {
+/*data class UserDto(
+    val id: Long,
+    val name: String,
+    val phone: String,
+    val email: String?,
+    val birthDate: String?,
+    val address: String?,
+    val addressDetail: String?,
+    val zip: String?,
+    val userId: String?,
+    val userSeCd: String?,
+    val profileImage: String?
+) {
     companion object {
-        fun from(u: User) = UserDto(u.id, u.name, u.phone, u.email, u.birthDate, u.address, u.profileImage)
+        fun from(u: User) = UserDto(
+            u.id, u.name, if (u.userId != null) u.mobileNumber.orEmpty() else u.phone,
+            u.email, u.birthDate, u.address,
+            u.addressDetail, u.zip, u.userId, u.userSeCd, u.profileImage
+        )
+    }
+}*/
+data class JtsUserDto(
+    val userSeq: Long,
+    val userId: String?,
+    val userSeCd: String?,
+    val userPwd: String?,
+    val userNm: String?,
+    val brdt: String?,
+    val mblTnenc: String?,
+    val homeTelno: String?,
+    val officeTelno: String?,
+    val faxNo: String?,
+    val homeAddr: String?,
+    val homeAddrDtl: String?,
+    val zip: String?,
+    val cval: String?,
+    val dval: String?,
+    val regDt: String?,
+    val emenc: String?,
+    val lockAt: String?,
+    val lockCnt: Long,
+    val lockLastPnttm: String?,
+    val startTelno: String?,
+    val middleTelno: String?,
+    val endTelno: String?,
+    val useYn: String?,
+    val sysRegUser: String?,
+    val sysRegIp: String?,
+    val sysRegDt: LocalDateTime,
+    val sysUpdUser: String?,
+    val sysUpdIp: String?,
+    val sysUpdDt: LocalDateTime,
+) {
+    val id: Long
+        get() = userSeq
+
+    val name: String
+        get() = userNm.orEmpty()
+
+    val phone: String
+        get() = if (!userId.isNullOrBlank()) mblTnenc.orEmpty() else homeTelno.orEmpty()
+
+    val email: String?
+        get() = emenc
+
+    val birthDate: String?
+        get() = brdt
+
+    val address: String?
+        get() = homeAddr
+
+    val addressDetail: String?
+        get() = homeAddrDtl
+
+    val profileImage: String? = null
+
+    val createdAt: LocalDateTime
+        get() = sysRegDt
+
+    val updatedAt: LocalDateTime
+        get() = sysUpdDt
+
+    companion object {
+        fun from(u: JtsUser) = JtsUserDto(
+            u.userSeq, u.userId, u.userSeCd, null, u.userNm, u.brdt, u.mblTnenc,
+            u.homeTelno, u.officeTelno, u.faxNo, u.homeAddr, u.homeAddrDtl, u.zip, u.cval,
+            u.dval, u.regDt, u.emenc, u.lockAt, u.lockCnt, u.lockLastPnttm, u.startTelno,
+            u.middleTelno, u.endTelno, u.useYn, u.sysRegUser, u.sysRegIp, u.sysRegDt,
+            u.sysUpdUser, u.sysUpdIp, u.sysUpdDt        )
     }
 }
+
+
 
 // Schedule
 data class ScheduleRequest(
@@ -25,10 +127,39 @@ data class ScheduleRequest(
     val endDate: String?,
     val startTime: String?,
     val endTime: String?,
+    val timeZone: String,
     val recurringType: RecurringType?,
     val recurringEndDate: String?,
     val location: String?,
     val color: String?,
+    val invitedUserIds: List<Long> = emptyList(),
+    val templateJobSeq: String? = null
+)
+
+// JtsJobTmplt
+data class JtsJobTmplt(
+    val jobSeq : String?,
+    val userSeq : String?,
+    val upJobSeq : String?,
+    val coworkSeq : String?,
+    val jobNm : String?,
+    val jobStDt : String?,
+    val jobEndDt : String?,
+    val jobStDttm : String?,
+    val jobEndDttm : String?,
+    val publicYn : String?,
+    val weekSeCd : String?,
+    val daySeAplyDt : String?,
+    val satInYn : String?,
+    val sunInYn : String?,
+    val prgrsRto : String?,
+    val mainJobYn : String?,
+    val sysRegUser : String?,
+    val sysRegIp : String?,
+    val sysUpdUser : String?,
+    val sysUpdIp : String?,
+    val progress : String?,
+    val sender : String?,
     val invitedUserIds: List<Long> = emptyList()
 )
 
@@ -37,6 +168,7 @@ data class ProgressRequest(val progress: Int)
 
 data class ScheduleDto(
     val id: Long,
+    val parentId: Long?,
     val title: String,
     val description: String?,
     val type: ScheduleType,
@@ -49,38 +181,28 @@ data class ScheduleDto(
     val location: String?,
     val color: String?,
     val progress: Int?,
-    val createdBy: UserDto,
-    val participants: List<UserDto>,
+    val createdBy: JtsUserDto,
+    val participants: List<JtsUserDto>,
     val chatRoomId: Long?,
     val createdAt: String,
     val updatedAt: String
-) {
-    companion object {
-        fun from(s: Schedule) = ScheduleDto(
-            id = s.id, title = s.title, description = s.description, type = s.type,
-            startDate = s.startDate, endDate = s.endDate, startTime = s.startTime, endTime = s.endTime,
-            recurringType = s.recurringType, recurringEndDate = s.recurringEndDate,
-            location = s.location, color = s.color, progress = s.progress,
-            createdBy = UserDto.from(s.createdBy),
-            participants = s.participants.map { UserDto.from(it) },
-            chatRoomId = s.chatRoom?.id,
-            createdAt = s.createdAt.toString(), updatedAt = s.updatedAt.toString()
-        )
-    }
-}
+)
 
 // Chat
+data class OpenChatRoomRequest(val jobSeq: Long)
+data class ChatRoomDto(val id: Long, val jobSeq: Long)
+
 data class SendMessageRequest(val content: String, val messageType: MessageType = MessageType.TEXT, val fileUrl: String? = null, val fileName: String? = null, val progress: Int? = null)
 
 data class ChatMessageDto(
-    val id: Long, val chatRoomId: Long, val sender: UserDto,
+    val id: Long, val chatRoomId: Long, val sender: JtsUserDto,
     val content: String, val messageType: MessageType,
     val fileUrl: String?, val fileName: String?, val progress: Int?,
     val createdAt: String
 ) {
     companion object {
         fun from(m: ChatMessage) = ChatMessageDto(
-            id = m.id, chatRoomId = m.chatRoom.id, sender = UserDto.from(m.sender),
+            id = m.id, chatRoomId = m.chatRoom.id, sender = JtsUserDto.from(m.sender),
             content = m.content, messageType = m.messageType,
             fileUrl = m.fileUrl, fileName = m.fileName, progress = m.progress,
             createdAt = m.createdAt.toString()
@@ -89,11 +211,12 @@ data class ChatMessageDto(
 }
 
 // Friend
-data class AddFriendRequest(val phone: String, val name: String)
+data class AddFriendRequest(val friendUserSeq: Long)
+data class FriendCandidateDto(val id: Long, val name: String, val userId: String)
 
-data class FriendDto(val id: Long, val user: UserDto, val nickname: String?, val addedAt: String) {
+data class FriendDto(val id: Long, val user: JtsUserDto, val nickname: String?, val addedAt: String) {
     companion object {
-        fun from(f: Friend) = FriendDto(f.id, UserDto.from(f.friendUser), f.nickname, f.addedAt.toString())
+        fun from(f: Friend) = FriendDto(f.id, JtsUserDto.from(f.friendUser), f.nickname, f.addedAt.toString())
     }
 }
 

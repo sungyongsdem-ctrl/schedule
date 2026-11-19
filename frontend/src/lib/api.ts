@@ -1,10 +1,12 @@
 import axios from 'axios'
+import { Friend, FriendCandidate, JobTemplate, Schedule } from '@/types'
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api'
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api'
 
 const api = axios.create({
   baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
 })
 
 api.interceptors.request.use((config) => {
@@ -23,10 +25,11 @@ api.interceptors.response.use(
 export default api
 
 export const authApi = {
-  register: (data: { name: string; phone: string; password: string; email?: string }) =>
+  register: (data: { userId: string; userSeCd: string; password: string; userNm: string }) =>
     api.post('/auth/register', data),
-  login: (data: { phone: string; password: string }) =>
+  login: (data: { userId: string; password: string }) =>
     api.post('/auth/login', data),
+  checkSession: () => api.get<{ authenticated: boolean }>('/auth/session'),
   changePassword: (data: { currentPassword: string; newPassword: string }) =>
     api.put('/auth/password', data),
   getProfile: () => api.get('/auth/me'),
@@ -41,15 +44,24 @@ export const scheduleApi = {
   update: (id: number, data: unknown) => api.put(`/schedules/${id}`, data),
   delete: (id: number) => api.delete(`/schedules/${id}`),
   invite: (id: number, userIds: number[]) =>
-    api.post(`/schedules/${id}/invite`, { userIds }),
+    api.post<Schedule>(`/schedules/${id}/invite`, { userIds }),
   updateProgress: (id: number, progress: number) =>
     api.put(`/schedules/${id}/progress`, { progress }),
 }
 
 export const chatApi = {
   getRooms: () => api.get('/chat/rooms'),
+  getOrCreateRoom: (jobSeq: number) =>
+    api.post<{ id: number; jobSeq: number }>('/chat/rooms', { jobSeq }),
   getMessages: (roomId: number, page = 0) =>
     api.get(`/chat/rooms/${roomId}/messages`, { params: { page, size: 50 } }),
+  sendMessage: (roomId: number, data: {
+    content: string
+    messageType?: 'TEXT' | 'FILE' | 'IMAGE' | 'PROGRESS'
+    fileUrl?: string
+    fileName?: string
+    progress?: number
+  }) => api.post(`/chat/rooms/${roomId}/messages`, data),
   uploadFile: (roomId: number, file: File) => {
     const form = new FormData()
     form.append('file', file)
@@ -60,10 +72,20 @@ export const chatApi = {
 }
 
 export const friendApi = {
-  getAll: () => api.get('/friends'),
-  add: (data: { phone: string; name: string }) => api.post('/friends', data),
+  getAll: () => api.get<Friend[]>('/friends'),
+  add: (data: { friendUserSeq: number }) => api.post('/friends', data),
   remove: (friendId: number) => api.delete(`/friends/${friendId}`),
-  search: (phone: string) => api.get('/friends/search', { params: { phone } }),
+  search: (keyword: string) =>
+    api.get<FriendCandidate[]>('/friends/search', { params: { keyword } }),
+}
+
+export const planApi = {
+  getAll: () => api.get<JobTemplate[]>('/jts/job-templates'),
+  create: (data: Partial<JobTemplate>) => api.post<JobTemplate>('/jts/job-templates', data),
+  update: (jobSeq: string, data: Partial<JobTemplate>) =>
+    api.patch<JobTemplate>('/jts/job-templates/item', data, { params: { JOB_SEQ: jobSeq } }),
+  delete: (jobSeq: string) =>
+    api.delete(`/jts/job-templates/item`, { params: { JOB_SEQ: jobSeq } }),
 }
 
 export const paymentApi = {

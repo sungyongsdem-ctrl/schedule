@@ -1,22 +1,22 @@
 version: '3.8'
 
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: schedule-postgres
+  mysql:
+    image: mysql:8.4
+    container_name: schedule-mysql
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-scheduledb}
-      POSTGRES_USER: ${POSTGRES_USER:-scheduleuser}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-schedulepass}
+      MYSQL_DATABASE: ${MYSQL_DB:-jts}
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:3306:3306"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mysql_data:/var/lib/mysql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - schedule-net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scheduleuser} -d ${POSTGRES_DB:-scheduledb}"]
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p${MYSQL_ROOT_PASSWORD:-1234}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -69,14 +69,14 @@ services:
       dockerfile: Dockerfile
     container_name: schedule-backend
     depends_on:
-      postgres:
+      mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-scheduledb}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-scheduleuser}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-schedulepass}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DB:-jts}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
       SPRING_REDIS_HOST: redis
       SPRING_REDIS_PORT: 6379
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
@@ -93,7 +93,7 @@ services:
       dockerfile: Dockerfile
     container_name: schedule-frontend
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost/api
+      NEXT_PUBLIC_API_URL: http://localhost:8080/api
       NEXT_PUBLIC_WS_URL: ws://localhost/ws
     ports:
       - "3000:3000"
@@ -114,7 +114,7 @@ services:
       - schedule-net
 
 volumes:
-  postgres_data:
+  mysql_data:
   redis_data:
 
 networks:

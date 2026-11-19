@@ -3,9 +3,9 @@ import { User } from '@/types'
 // In-memory store (resets on server restart)
 export const db = {
   users: [
-    { id: 1, name: '홍길동', phone: '010-1234-5678', password: '$2a$10$hash1', email: 'hong@test.com', birthDate: '1990-05-15', address: '서울시 강남구', profileImage: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-    { id: 2, name: '김철수', phone: '010-2222-3333', password: '$2a$10$hash2', email: 'kim@test.com', birthDate: '1988-03-22', address: '서울시 마포구', profileImage: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-    { id: 3, name: '이영희', phone: '010-4444-5555', password: '$2a$10$hash3', email: 'lee@test.com', birthDate: '1992-11-08', address: '서울시 서초구', profileImage: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 1, name: '홍길동', userId: 'honggd', phone: '010-1234-5678', password: '$2a$10$hash1', email: 'hong@test.com', birthDate: '1990-05-15', address: '서울시 강남구', profileImage: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 2, name: '김철수', userId: 'kimcs', phone: '010-2222-3333', password: '$2a$10$hash2', email: 'kim@test.com', birthDate: '1988-03-22', address: '서울시 마포구', profileImage: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+    { id: 3, name: '이영희', userId: 'leeyh', phone: '010-4444-5555', password: '$2a$10$hash3', email: 'lee@test.com', birthDate: '1992-11-08', address: '서울시 서초구', profileImage: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
   ] as (User & { password: string })[],
 
   schedules: [
@@ -71,7 +71,11 @@ export function getUserById(id: number) {
 }
 
 export function toUserDto(u: typeof db.users[0]) {
-  return { id: u.id, name: u.name, phone: u.phone, email: u.email, birthDate: u.birthDate, address: u.address, profileImage: u.profileImage }
+  return {
+    id: u.id, name: u.name, phone: u.phone, email: u.email, birthDate: u.birthDate,
+    address: u.address, addressDetail: u.addressDetail, zip: u.zip,
+    userId: u.userId, userSeCd: u.userSeCd, profileImage: u.profileImage,
+  }
 }
 
 export function toScheduleDto(s: typeof db.schedules[0]) {

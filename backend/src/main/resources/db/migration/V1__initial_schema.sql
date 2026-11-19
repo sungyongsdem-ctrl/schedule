@@ -1,91 +1,96 @@
--- Users
 CREATE TABLE users (
-    id          BIGSERIAL PRIMARY KEY,
-    name        VARCHAR(100) NOT NULL,
-    phone       VARCHAR(20)  NOT NULL UNIQUE,
-    password    VARCHAR(255) NOT NULL,
-    email       VARCHAR(255),
-    birth_date  VARCHAR(20),
-    address     VARCHAR(500),
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    birth_date VARCHAR(20),
+    address VARCHAR(500),
     profile_image VARCHAR(500),
-    created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
-    updated_at  TIMESTAMP NOT NULL DEFAULT NOW()
-);
-
--- Schedules
-CREATE TYPE schedule_type AS ENUM ('DAILY', 'PERIOD', 'RECURRING', 'SPECIAL');
-CREATE TYPE recurring_type AS ENUM ('WEEKLY', 'MONTHLY', 'YEARLY');
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_users_phone (phone)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE schedules (
-    id                BIGSERIAL PRIMARY KEY,
-    title             VARCHAR(255) NOT NULL,
-    description       TEXT,
-    type              schedule_type NOT NULL,
-    start_date        VARCHAR(20)  NOT NULL,
-    end_date          VARCHAR(20),
-    start_time        VARCHAR(10),
-    end_time          VARCHAR(10),
-    recurring_type    recurring_type,
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    `type` VARCHAR(20) NOT NULL,
+    start_date VARCHAR(20) NOT NULL,
+    end_date VARCHAR(20),
+    start_time VARCHAR(10),
+    end_time VARCHAR(10),
+    recurring_type VARCHAR(20),
     recurring_end_date VARCHAR(20),
-    location          VARCHAR(500),
-    color             VARCHAR(20),
-    progress          INT CHECK (progress >= 0 AND progress <= 100),
-    created_by_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    created_at        TIMESTAMP NOT NULL DEFAULT NOW(),
-    updated_at        TIMESTAMP NOT NULL DEFAULT NOW()
-);
+    location VARCHAR(500),
+    color VARCHAR(20),
+    progress INT,
+    created_by_id BIGINT NOT NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    KEY idx_schedules_created_by (created_by_id),
+    KEY idx_schedules_start_date (start_date),
+    CONSTRAINT chk_schedules_progress CHECK (progress IS NULL OR progress BETWEEN 0 AND 100),
+    CONSTRAINT fk_schedules_created_by FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Schedule Participants (many-to-many)
 CREATE TABLE schedule_participants (
-    schedule_id BIGINT NOT NULL REFERENCES schedules(id) ON DELETE CASCADE,
-    user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    PRIMARY KEY (schedule_id, user_id)
-);
+    schedule_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    PRIMARY KEY (schedule_id, user_id),
+    KEY idx_schedule_participants_user (user_id),
+    CONSTRAINT fk_schedule_participants_schedule FOREIGN KEY (schedule_id) REFERENCES schedules(id) ON DELETE CASCADE,
+    CONSTRAINT fk_schedule_participants_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Chat Rooms (1:1 with schedule)
 CREATE TABLE chat_rooms (
-    id          BIGSERIAL PRIMARY KEY,
-    schedule_id BIGINT NOT NULL UNIQUE REFERENCES schedules(id) ON DELETE CASCADE,
-    created_at  TIMESTAMP NOT NULL DEFAULT NOW()
-);
-
--- Chat Messages
-CREATE TYPE message_type AS ENUM ('TEXT', 'FILE', 'IMAGE', 'PROGRESS');
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    schedule_id BIGINT NOT NULL,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_chat_rooms_schedule (schedule_id),
+    CONSTRAINT fk_chat_rooms_schedule FOREIGN KEY (schedule_id) REFERENCES schedules(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE chat_messages (
-    id           BIGSERIAL PRIMARY KEY,
-    chat_room_id BIGINT NOT NULL REFERENCES chat_rooms(id) ON DELETE CASCADE,
-    sender_id    BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    content      TEXT NOT NULL,
-    message_type message_type NOT NULL DEFAULT 'TEXT',
-    file_url     VARCHAR(1000),
-    file_name    VARCHAR(500),
-    progress     INT,
-    created_at   TIMESTAMP NOT NULL DEFAULT NOW()
-);
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    chat_room_id BIGINT NOT NULL,
+    sender_id BIGINT NOT NULL,
+    content TEXT NOT NULL,
+    message_type VARCHAR(20) NOT NULL DEFAULT 'TEXT',
+    file_url VARCHAR(1000),
+    file_name VARCHAR(500),
+    progress INT,
+    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    KEY idx_chat_messages_room_created (chat_room_id, created_at DESC),
+    CONSTRAINT fk_chat_messages_room FOREIGN KEY (chat_room_id) REFERENCES chat_rooms(id) ON DELETE CASCADE,
+    CONSTRAINT fk_chat_messages_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Friends
 CREATE TABLE friends (
-    id             BIGSERIAL PRIMARY KEY,
-    user_id        BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    friend_user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    nickname       VARCHAR(100),
-    added_at       TIMESTAMP NOT NULL DEFAULT NOW(),
-    UNIQUE (user_id, friend_user_id)
-);
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
+    friend_user_id BIGINT NOT NULL,
+    nickname VARCHAR(100),
+    added_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_friends_user_friend (user_id, friend_user_id),
+    KEY idx_friends_user (user_id),
+    CONSTRAINT fk_friends_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_friends_friend_user FOREIGN KEY (friend_user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Payment Info
 CREATE TABLE payment_infos (
-    id           BIGSERIAL PRIMARY KEY,
-    user_id      BIGINT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id BIGINT NOT NULL,
     card_company VARCHAR(100) NOT NULL,
-    card_number  VARCHAR(20)  NOT NULL,
-    card_holder  VARCHAR(100) NOT NULL
-);
-
--- Indexes
-CREATE INDEX idx_schedules_created_by ON schedules(created_by_id);
-CREATE INDEX idx_schedules_start_date ON schedules(start_date);
-CREATE INDEX idx_schedule_participants_user ON schedule_participants(user_id);
-CREATE INDEX idx_chat_messages_room ON chat_messages(chat_room_id, created_at DESC);
-CREATE INDEX idx_friends_user ON friends(user_id);
+    card_number VARCHAR(20) NOT NULL,
+    card_holder VARCHAR(100) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_payment_infos_user (user_id),
+    CONSTRAINT fk_payment_infos_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

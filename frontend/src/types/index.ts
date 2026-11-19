@@ -6,14 +6,21 @@ export interface User {
   id: number
   name: string
   phone: string
-  email?: string
-  birthDate?: string
-  address?: string
-  profileImage?: string
+  email?: string | null
+  birthDate?: string | null
+  address?: string | null
+  addressDetail?: string | null
+  zip?: string | null
+  userId?: string | null
+  userSeCd?: string | null
+  profileImage?: string | null
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface Schedule {
   id: number
+  parentId?: number | null
   title: string
   description?: string
   type: ScheduleType
@@ -61,6 +68,12 @@ export interface Friend {
   addedAt: string
 }
 
+export interface FriendCandidate {
+  id: number
+  name: string
+  userId: string
+}
+
 export interface PaymentInfo {
   id: number
   cardCompany: string
@@ -87,4 +100,23 @@ export interface ScheduleFormData {
   location: string
   color: string
   invitedUserIds: number[]
+}
+
+export interface JobTemplate {
+  JOB_SEQ: string | number
+  USER_SEQ: string | number
+  UP_JOB_SEQ: string | number
+  COWORK_SEQ: string | number
+  JOB_NM: string
+  JOB_ST_DT: string
+  JOB_END_DT: string
+  JOB_ST_DTTM: string
+  JOB_END_DTTM: string
+  PUBLIC_YN: string
+  WEEK_SE_CD: string
+  DAY_SE_APLY_DT: string
+  SAT_IN_YN: string
+  SUN_IN_YN: string
+  PRGRS_RTO: string
+  MAIN_JOB_YN: string
 }

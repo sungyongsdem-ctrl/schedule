@@ -15,10 +15,10 @@ class JwtUtil(
 ) {
     private val key by lazy { Keys.hmacShaKeyFor(secret.toByteArray(StandardCharsets.UTF_8)) }
 
-    fun generateToken(userId: Long, phone: String): String =
+    fun generateToken(userSeq: Long, phone: String): String =
         Jwts.builder()
             .subject(phone)
-            .claim("userId", userId)
+            .claim("userSeq", userSeq)
             .issuedAt(Date())
             .expiration(Date(System.currentTimeMillis() + expiration))
             .signWith(key)
@@ -28,7 +28,8 @@ class JwtUtil(
 
     fun getPhone(token: String): String = getClaims(token).subject
 
-    fun getUserId(token: String): Long = (getClaims(token)["userId"] as Int).toLong()
+    fun getUserSeq(token: String): Long? =
+        getClaims(token)["userSeq"]?.toString()?.toLongOrNull()?.takeIf { it > 0 }
 
     private fun getClaims(token: String): Claims =
         Jwts.parser().verifyWith(key).build().parseSignedClaims(token).payload

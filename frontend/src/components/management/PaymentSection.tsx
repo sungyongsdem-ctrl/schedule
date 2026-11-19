@@ -3,8 +3,10 @@
 import { useState, useEffect } from 'react'
 import { paymentApi } from '@/lib/api'
 import { PaymentInfo } from '@/types'
+import { useTranslation } from '@/lib/i18n'
 
 export default function PaymentSection() {
+  const t = useTranslation()
   const [payment, setPayment] = useState<PaymentInfo | null>(null)
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({ cardCompany: '', cardNumber: '', cardHolder: '' })
@@ -38,16 +40,16 @@ export default function PaymentSection() {
   return (
     <div className="card p-4">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-gray-800">결재 정보</h3>
+        <h3 className="font-semibold text-gray-800">{t('결재 정보')}</h3>
         {!editing ? (
           <button onClick={() => setEditing(true)} className="text-sapphire-600 text-sm font-medium">
-            {payment ? '수정' : '등록'}
+            {payment ? t('수정') : t('등록')}
           </button>
         ) : (
           <div className="flex gap-2">
-            <button onClick={() => setEditing(false)} className="text-gray-400 text-sm">취소</button>
+            <button onClick={() => setEditing(false)} className="text-gray-400 text-sm">{t('취소')}</button>
             <button onClick={handleSave} disabled={loading} className="text-sapphire-600 text-sm font-medium">
-              {loading ? '저장 중...' : '저장'}
+              {loading ? t('저장 중...') : t('저장')}
             </button>
           </div>
         )}
@@ -55,8 +57,8 @@ export default function PaymentSection() {
 
       {!editing && !payment ? (
         <div className="text-center py-4 text-gray-400 text-sm">
-          <p>등록된 결재 정보가 없습니다</p>
-          <p className="text-xs mt-1">카드 정보를 등록해주세요</p>
+          <p>{t('등록된 결재 정보가 없습니다')}</p>
+          <p className="text-xs mt-1">{t('카드 정보를 등록해주세요')}</p>
         </div>
       ) : !editing ? (
         <div className="bg-gradient-to-br from-sapphire-600 to-sapphire-800 rounded-2xl p-5 text-white">
@@ -72,10 +74,10 @@ export default function PaymentSection() {
             { label: '가입자명', key: 'cardHolder', placeholder: '카드 명의자', type: 'text' },
           ].map((f) => (
             <div key={f.key}>
-              <label className="text-xs font-semibold text-gray-500 mb-1 block">{f.label}</label>
+              <label className="text-xs font-semibold text-gray-500 mb-1 block">{t(f.label)}</label>
               <input
                 className="input-field text-sm"
-                placeholder={f.placeholder}
+                placeholder={t(f.placeholder)}
                 type={f.type}
                 maxLength={f.key === 'cardNumber' ? 16 : undefined}
                 value={form[f.key as keyof typeof form]}

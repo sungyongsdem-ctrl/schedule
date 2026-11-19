@@ -1,11 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import ScheduleTab from '@/components/schedule/ScheduleTab'
+import PlansTab from '@/components/plans/PlansTab'
 import FriendsTab from '@/components/friends/FriendsTab'
 import ManagementTab from '@/components/management/ManagementTab'
+import { useTranslation } from '@/lib/i18n'
+import { useLanguageStore } from '@/store/language'
 
-type Tab = 'schedule' | 'friends' | 'management'
+type Tab = 'schedule' | 'plans' | 'friends' | 'management'
 
 const tabs = [
   {
@@ -15,6 +18,16 @@ const tabs = [
       <svg className="w-6 h-6" fill={active ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={active ? 0 : 1.8}
           d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+    ),
+  },
+  {
+    id: 'plans' as Tab,
+    label: '계획',
+    icon: (active: boolean) => (
+      <svg className="w-6 h-6" fill={active ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8}
+          d="M4 5.5A1.5 1.5 0 015.5 4h5L13 6.5h5.5A1.5 1.5 0 0120 8v10.5a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 18.5v-13zM8 11h8m-8 4h5" />
       </svg>
     ),
   },
@@ -42,14 +55,35 @@ const tabs = [
 ]
 
 export default function Home() {
+  const language = useLanguageStore((state) => state.language)
+  const t = useTranslation()
   const [activeTab, setActiveTab] = useState<Tab>('schedule')
+  const [managementLoginRequested, setManagementLoginRequested] = useState(false)
+  const redirectToLogin = useCallback(() => {
+    setManagementLoginRequested(true)
+    setActiveTab('management')
+  }, [])
+
+  useEffect(() => {
+    void useLanguageStore.persist.rehydrate()
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-hidden">
-        {activeTab === 'schedule' && <ScheduleTab />}
+        {activeTab === 'schedule' && <ScheduleTab onUnauthenticated={redirectToLogin} />}
+        {activeTab === 'plans' && <PlansTab onUnauthenticated={redirectToLogin} />}
         {activeTab === 'friends' && <FriendsTab />}
-        {activeTab === 'management' && <ManagementTab />}
+        {activeTab === 'management' && (
+          <ManagementTab
+            loginRequested={managementLoginRequested}
+            onLoginPromptHandled={() => setManagementLoginRequested(false)}
+          />
+        )}
       </div>
 
       <nav className="tab-bar">
@@ -62,7 +96,7 @@ export default function Home() {
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.icon(isActive)}
-              <span className="text-[10px] font-medium">{tab.label}</span>
+              <span className="text-[10px] font-medium">{t(tab.label)}</span>
             </button>
           )
         })}

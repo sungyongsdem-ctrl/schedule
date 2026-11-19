@@ -1,22 +1,15 @@
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/scheduledb}
-    username: ${SPRING_DATASOURCE_USERNAME:scheduleuser}
-    password: ${SPRING_DATASOURCE_PASSWORD:schedulepass}
-    driver-class-name: org.postgresql.Driver
-
-  jpa:
-    hibernate:
-      ddl-auto: validate
-    show-sql: false
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/jts?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:1234}
+    driver-class-name: com.mysql.cj.jdbc.Driver
 
   flyway:
     enabled: true
     locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
 
   data:
     redis:
@@ -41,6 +34,12 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
 
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.schedule.app.domain
+  configuration:
+      map-underscore-to-camel-case: true
+
 jwt:
   secret: ${JWT_SECRET:myVerySecretKeyForJWTTokenGeneration2024}
   expiration: ${JWT_EXPIRATION:86400000}
@@ -50,5 +49,8 @@ server:
 
 logging:
   level:
+    root: INFO
     com.schedule: DEBUG
     org.springframework.security: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"

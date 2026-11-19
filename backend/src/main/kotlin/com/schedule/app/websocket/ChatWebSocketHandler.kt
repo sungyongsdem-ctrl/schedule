@@ -26,8 +26,8 @@ class ChatWebSocketHandler(
     ) {
         val token = authHeader?.removePrefix("Bearer ") ?: return
         if (!jwtUtil.validateToken(token)) return
-        val userId = jwtUtil.getUserId(token)
-        val user = userRepository.findById(userId).orElse(null) ?: return
+        val userSeq = jwtUtil.getUserSeq(token) ?: return
+        val user = userRepository.findById(userSeq).orElse(null) ?: return
 
         val dto: ChatMessageDto = chatService.saveMessage(roomId, user, req)
         messagingTemplate.convertAndSend("/topic/chat/$roomId", dto)

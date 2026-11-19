@@ -1,48 +1,101 @@
 package com.schedule.app.repository
 
 import com.schedule.app.domain.*
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.Pageable
-import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
+import org.apache.ibatis.annotations.Param
 import java.util.Optional
 
-interface UserRepository : JpaRepository<User, Long> {
-    fun findByPhone(phone: String): Optional<User>
-    fun existsByPhone(phone: String): Boolean
+interface UserRepository {
+    fun findById(@Param("id") id: Long): Optional<JtsUser>
+    fun findByPhone(@Param("phone") phone: String): Optional<JtsUser>
+    fun findJtsUsersByNameOrId(
+        @Param("keyword") keyword: String,
+        @Param("currentUserSeq") currentUserSeq: String
+    ): List<JtsUser>
+    fun findJtsUserBySeq(@Param("userSeq") userSeq: Long): Optional<JtsUser>
+    fun existsJtsUserId(@Param("userId") userId: String): Boolean
+    fun findJtsCredentialsByUserId(@Param("userId") userId: String): List<JtsUserCredentials>
+    fun findJtsCredentialsByUserSeq(@Param("userSeq") userSeq: String): List<JtsUserCredentials>
+    fun updateJtsPassword(
+        @Param("userSeq") userSeq: String,
+        @Param("password") password: String
+    ): Int
+    fun insertJtsUser(@Param("user") user: JtsUser): Int
+    fun updateJtsProfile(@Param("user") user: JtsUser): Int
+    fun existsByPhone(@Param("phone") phone: String): Boolean
+    fun findAllById(@Param("ids") ids: Collection<Long>): List<JtsUser>
 }
 
-interface ScheduleRepository : JpaRepository<Schedule, Long> {
-    @Query("""
-        SELECT DISTINCT s FROM Schedule s
-        LEFT JOIN FETCH s.createdBy
-        LEFT JOIN FETCH s.participants
-        WHERE (s.createdBy.id = :userId OR :userId MEMBER OF s.participants)
-        AND (s.startDate <= :endDate AND (s.endDate IS NULL AND s.startDate >= :startDate OR s.endDate >= :startDate))
-        ORDER BY s.startDate ASC, s.startTime ASC
-    """)
-    fun findByParticipantAndDateRange(
-        @Param("userId") userId: Long,
+interface ScheduleRepository {
+    fun findJtsJobById(@Param("jobSeq") jobSeq: String): Optional<JtsJob>
+    fun existsJtsJobForUser(
+        @Param("jobSeq") jobSeq: String,
+        @Param("userId") userId: String
+    ): Boolean
+    fun findOwnedTopLevelJobTemplateTree(
+        @Param("jobSeq") jobSeq: String,
+        @Param("userSeq") userSeq: String
+    ): List<JtsJobTmplt>
+    fun findJtsJobByUserAndDateRange(
+        @Param("userId") userId: String,
         @Param("startDate") startDate: String,
         @Param("endDate") endDate: String
-    ): List<Schedule>
+    ): List<JtsJob>
+    fun findJtsJobMemberUserIds(@Param("jobSeq") jobSeq: String): List<Long>
+    fun insertJtsJobMember(
+        @Param("jobSeq") jobSeq: String,
+        @Param("userId") userId: String,
+        @Param("actorId") actorId: String,
+        @Param("remoteAddress") remoteAddress: String
+    ): Int
+    fun insertJtsJob(@Param("job") job: JtsJob): Int
+    fun updateJtsJobProgress(
+        @Param("jobSeq") jobSeq: String,
+        @Param("ownerId") ownerId: String,
+        @Param("progress") progress: Int
+    ): Int
+    fun deleteJtsJobMembers(@Param("jobSeq") jobSeq: String): Int
+    fun deleteJtsJob(@Param("jobSeq") jobSeq: String, @Param("ownerId") ownerId: String): Int
 }
 
-interface ChatRoomRepository : JpaRepository<ChatRoom, Long> {
-    fun findByScheduleId(scheduleId: Long): Optional<ChatRoom>
+interface ChatRoomRepository {
+    fun findById(@Param("id") id: Long): Optional<ChatRoom>
+    fun findByJobSeq(@Param("jobSeq") jobSeq: Long): Optional<ChatRoom>
+    fun deleteByJobSeq(@Param("jobSeq") jobSeq: Long): Int
+    fun insert(
+        @Param("room") room: ChatRoom,
+        @Param("userId") userId: String
+    ): Int
 }
 
-interface ChatMessageRepository : JpaRepository<ChatMessage, Long> {
-    fun findByChatRoomIdOrderByCreatedAtDesc(chatRoomId: Long, pageable: Pageable): Page<ChatMessage>
+interface ChatMessageRepository {
+    fun deleteByJobSeq(@Param("jobSeq") jobSeq: Long): Int
+    fun findByChatRoomIdOrderByCreatedAtDesc(
+        @Param("chatRoomId") chatRoomId: Long,
+        @Param("limit") limit: Int,
+        @Param("offset") offset: Long
+    ): List<ChatMessage>
+    fun insert(@Param("message") message: ChatMessage): Int
 }
 
-interface FriendRepository : JpaRepository<Friend, Long> {
-    fun findByUserId(userId: Long): List<Friend>
-    fun findByUserIdAndFriendUserId(userId: Long, friendUserId: Long): Optional<Friend>
-    fun existsByUserIdAndFriendUserId(userId: Long, friendUserId: Long): Boolean
+interface FriendRepository {
+    fun findByUserId(@Param("userId") userId: Long): List<Friend>
+    fun existsByUserIdAndFriendUserId(
+        @Param("userId") userId: Long,
+        @Param("friendUserId") friendUserId: Long
+    ): Boolean
+    fun insertJtsFriend(
+        @Param("userId") userId: Long,
+        @Param("friendUserId") friendUserId: Long,
+        @Param("remoteAddress") remoteAddress: String
+    ): Int
+    fun deleteByUserIdAndFriendUserId(
+        @Param("userId") userId: Long,
+        @Param("friendUserId") friendUserId: Long
+    ): Int
 }
 
-interface PaymentInfoRepository : JpaRepository<PaymentInfo, Long> {
-    fun findByUserId(userId: Long): Optional<PaymentInfo>
+interface PaymentInfoRepository {
+    fun findByUserId(@Param("userId") userId: Long): Optional<PaymentInfo>
+    fun insert(@Param("payment") payment: PaymentInfo): Int
+    fun update(@Param("payment") payment: PaymentInfo): Int
 }

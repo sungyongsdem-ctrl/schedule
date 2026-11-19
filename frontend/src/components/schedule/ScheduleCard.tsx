@@ -2,7 +2,9 @@
 
 import { Schedule } from '@/types'
 import { format, parseISO } from 'date-fns'
-import { ko } from 'date-fns/locale'
+import { enUS, ko } from 'date-fns/locale'
+import { useLanguageStore } from '@/store/language'
+import { useTranslation } from '@/lib/i18n'
 
 interface Props {
   schedule: Schedule
@@ -17,9 +19,28 @@ const TYPE_CONFIG = {
   SPECIAL:   { label: '특별', className: 'badge-special',   color: '#ec4899' },
 }
 
+function getDaysRemainingUtc(endDate: string): number | null {
+  const date = endDate.slice(0, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null
+
+  const endDateUtc = Date.parse(`${date}T00:00:00.000Z`)
+  if (!Number.isFinite(endDateUtc) || new Date(endDateUtc).toISOString().slice(0, 10) !== date) {
+    return null
+  }
+
+  const now = new Date()
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  const daysRemaining = (endDateUtc - todayUtc) / 86_400_000
+  return daysRemaining > 0 ? daysRemaining : null
+}
+
 export default function ScheduleCard({ schedule, onSelect }: Props) {
+  const language = useLanguageStore((state) => state.language)
+  const t = useTranslation()
+  const dateLocale = language === 'ko' ? ko : enUS
   const cfg = TYPE_CONFIG[schedule.type]
   const color = schedule.color || cfg.color
+  const daysRemaining = schedule.endDate ? getDaysRemainingUtc(schedule.endDate) : null
 
   return (
     <div
@@ -33,11 +54,11 @@ export default function ScheduleCard({ schedule, onSelect }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${cfg.className}`}>
-              {cfg.label}
+              {t(cfg.label)}
             </span>
             {schedule.participants.length > 1 && (
               <span className="text-[10px] bg-green-100 text-green-700 border border-green-200 font-semibold px-2 py-0.5 rounded-full">
-                그룹
+                {t('그룹')}
               </span>
             )}
             {schedule.type === 'PERIOD' && schedule.progress !== undefined && (
@@ -53,13 +74,14 @@ export default function ScheduleCard({ schedule, onSelect }: Props) {
                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
             <span>
-              {format(parseISO(schedule.startDate), 'MM/dd', { locale: ko })}
+              {format(parseISO(schedule.startDate), language === 'ko' ? 'MM/dd' : 'MMM d', { locale: dateLocale })}
               {schedule.startTime && ` ${schedule.startTime}`}
               {schedule.endDate && schedule.endDate !== schedule.startDate && (
-                <> ~ {format(parseISO(schedule.endDate), 'MM/dd', { locale: ko })}
+                <> ~ {format(parseISO(schedule.endDate), language === 'ko' ? 'MM/dd' : 'MMM d', { locale: dateLocale })}
                   {schedule.endTime && ` ${schedule.endTime}`}
                 </>
               )}
+              {daysRemaining !== null && ` (${t('D{days}일', { days: daysRemaining })})`}
             </span>
           </div>
 
