@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { Friend, FriendCandidate, JobTemplate, Schedule } from '@/types'
+import { Friend, FriendCandidate, JobTemplate, Schedule, ScheduleTodo, TodoTemplate } from '@/types'
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api'
 
@@ -25,7 +25,20 @@ api.interceptors.response.use(
 export default api
 
 export const authApi = {
-  register: (data: { userId: string; userSeCd: string; password: string; userNm: string }) =>
+  checkUserId: (userId: string) =>
+    api.get<{ available: boolean }>('/auth/check-user-id', { params: { userId } }),
+  sendEmailCode: (email: string) =>
+    api.post<{ message: string }>('/auth/email/send-code', { email }),
+  verifyEmailCode: (email: string, code: string) =>
+    api.post<{ verificationToken: string }>('/auth/email/verify-code', { email, code }),
+  register: (data: {
+    userId: string
+    userSeCd: string
+    password: string
+    userNm: string
+    email: string
+    emailVerificationToken: string
+  }) =>
     api.post('/auth/register', data),
   login: (data: { userId: string; password: string }) =>
     api.post('/auth/login', data),
@@ -41,8 +54,15 @@ export const scheduleApi = {
     api.get('/schedules', { params }),
   getById: (id: number) => api.get(`/schedules/${id}`),
   create: (data: unknown) => api.post('/schedules', data),
-  update: (id: number, data: unknown) => api.put(`/schedules/${id}`, data),
+  update: (id: number, data: {
+    title: string
+    description: string
+    startTime: string
+    endTime: string
+    timeZone: string
+  }) => api.put<Schedule>(`/schedules/${id}`, data),
   delete: (id: number) => api.delete(`/schedules/${id}`),
+  resetDay: (date: string) => api.delete('/schedules/reset', { params: { date } }),
   invite: (id: number, userIds: number[]) =>
     api.post<Schedule>(`/schedules/${id}/invite`, { userIds }),
   updateProgress: (id: number, progress: number) =>
@@ -86,6 +106,37 @@ export const planApi = {
     api.patch<JobTemplate>('/jts/job-templates/item', data, { params: { JOB_SEQ: jobSeq } }),
   delete: (jobSeq: string) =>
     api.delete(`/jts/job-templates/item`, { params: { JOB_SEQ: jobSeq } }),
+}
+
+export const todoTemplateApi = {
+  getAll: () => api.get<TodoTemplate[]>('/jts/todo-templates'),
+  create: (data: Partial<TodoTemplate>) => api.post<TodoTemplate>('/jts/todo-templates', data),
+  update: (jobSeq: string, todoJobSeq: string, data: Partial<TodoTemplate>) =>
+    api.patch<TodoTemplate>('/jts/todo-templates/item', data, {
+      params: { JOB_SEQ: jobSeq, TODO_JOB_SEQ: todoJobSeq },
+    }),
+  delete: (jobSeq: string, todoJobSeq: string) =>
+    api.delete('/jts/todo-templates/item', {
+      params: { JOB_SEQ: jobSeq, TODO_JOB_SEQ: todoJobSeq },
+    }),
+}
+
+export const scheduleTodoApi = {
+  getAll: (scheduleId: number) =>
+    api.get<ScheduleTodo[]>(`/schedules/${scheduleId}/todos`),
+  add: (scheduleId: number, data: { todoTmpltJobSeq: string; todoJobSeq: string }) =>
+    api.post<ScheduleTodo[]>(`/schedules/${scheduleId}/todos`, data),
+  updateCompletion: (
+    scheduleId: number,
+    todoJobSeq: string,
+    cmpltYn: ScheduleTodo['cmpltYn']
+  ) =>
+    api.patch<void>(
+      `/schedules/${scheduleId}/todos/${todoJobSeq}`,
+      { cmpltYn }
+    ),
+  delete: (scheduleId: number, todoJobSeq: string) =>
+    api.delete(`/schedules/${scheduleId}/todos/${todoJobSeq}`),
 }
 
 export const paymentApi = {

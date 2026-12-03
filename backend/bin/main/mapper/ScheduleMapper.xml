@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.schedule.app.repository.ScheduleRepository">
+    <resultMap id="jtsJobFields" type="JtsJob">
+        <id column="JOB_SEQ" property="jobSeq"/>
+        <result column="USER_SEQ" property="userSeq"/>
+        <result column="UP_JOB_SEQ" property="upJobSeq"/>
+        <result column="TMPLT_JOB_SEQ" property="tmpltJobSeq"/>
+        <result column="JOB_NM" property="jobNm"/>
+        <result column="JOB_DTL" property="jobDtl"/>
+        <result column="JOB_ST_DTTM" property="jobStDttm"/>
+        <result column="JOB_END_DTTM" property="jobEndDttm"/>
+        <result column="JOB_ST_SD_TSTP" property="jobStSdTstp"/>
+        <result column="JOB_END_SD_TSTP" property="jobEndSdTstp"/>
+        <result column="PUBLIC_YN" property="publicYn"/>
+        <result column="PRGRS_RTO" property="prgrsRto"/>
+        <result column="NATN_CD" property="natnCd"/>
+        <result column="SYS_REG_USER" property="sysRegUser"/>
+        <result column="SYS_REG_IP" property="sysRegIp"/>
+        <result column="SYS_REG_DT" property="sysRegDt"/>
+        <result column="SYS_UPD_USER" property="sysUpdUser"/>
+        <result column="SYS_UPD_IP" property="sysUpdIp"/>
+        <result column="SYS_UPD_DT" property="sysUpdDt"/>
+    </resultMap>
+
+    <resultMap id="jtsJobTemplateFields" type="JtsJobTmplt">
+        <id column="JOB_SEQ" property="jobSeq"/>
+        <result column="USER_SEQ" property="userSeq"/>
+        <result column="UP_JOB_SEQ" property="upJobSeq"/>
+        <result column="COWORK_SEQ" property="coworkSeq"/>
+        <result column="JOB_NM" property="jobNm"/>
+        <result column="JOB_DTL" property="jobDtl"/>
+        <result column="JOB_LOC" property="jobLoc"/>
+        <result column="JOB_SE_CD" property="jobSeCd"/>
+        <result column="JOB_ST_DT" property="jobStDt"/>
+        <result column="JOB_END_DT" property="jobEndDt"/>
+        <result column="JOB_ST_DTTM" property="jobStDttm"/>
+        <result column="JOB_END_DTTM" property="jobEndDttm"/>
+        <result column="PUBLIC_YN" property="publicYn"/>
+        <result column="DAY_SE_APLY_DT" property="daySeAplyDt"/>
+        <result column="REP_SE_CD" property="repSeCd"/>
+        <result column="REP_SPCL_APLY_DT1" property="repSpclAplyDt1"/>
+        <result column="REP_SPCL_APLY_DT2" property="repSpclAplyDt2"/>
+        <result column="REP_SPCL_APLY_DT3" property="repSpclAplyDt3"/>
+        <result column="JOB_APLY_YN" property="jobAplyYn"/>
+        <result column="MON_IN_YN" property="monInYn"/>
+        <result column="TUE_IN_YN" property="tueInYn"/>
+        <result column="WED_IN_YN" property="wedInYn"/>
+        <result column="THU_IN_YN" property="thuInYn"/>
+        <result column="FRI_IN_YN" property="friInYn"/>
+        <result column="SAT_IN_YN" property="satInYn"/>
+        <result column="SUN_IN_YN" property="sunInYn"/>
+        <result column="MAIN_JOB_YN" property="mainJobYn"/>
+    </resultMap>
+
+    <select id="findOwnedTopLevelJobTemplateTree" resultMap="jtsJobTemplateFields">
+        SELECT JOB_SEQ, USER_SEQ, UP_JOB_SEQ, COWORK_SEQ, JOB_NM, JOB_DTL, JOB_LOC,
+               JOB_ST_DT, JOB_END_DT, JOB_ST_DTTM, JOB_END_DTTM, JOB_SE_CD,
+               PUBLIC_YN, DAY_SE_APLY_DT,
+               REP_SE_CD, REP_SPCL_APLY_DT1, REP_SPCL_APLY_DT2, REP_SPCL_APLY_DT3,
+               IFNULL(JOB_APLY_YN, 'N') AS JOB_APLY_YN,
+               IFNULL(DAILY_IN_YN, 'N') AS DAILY_IN_YN,
+               MON_IN_YN, TUE_IN_YN, WED_IN_YN, THU_IN_YN, FRI_IN_YN,
+               SAT_IN_YN, SUN_IN_YN,
+               MAIN_JOB_YN
+        FROM jts.jts_job_tmplt
+        WHERE USER_SEQ = #{userSeq}
+          AND (
+              (JOB_SEQ = #{jobSeq} AND UP_JOB_SEQ = '0')
+              OR UP_JOB_SEQ = #{jobSeq}
+          )
+        ORDER BY CASE WHEN JOB_SEQ = #{jobSeq} THEN 0 ELSE 1 END,
+                 CAST(JOB_SEQ AS UNSIGNED)
+    </select>
+
+    <select id="findJtsJobByUserSeq" resultMap="jtsJobFields">
+        <!--findJtsJobByUserSeq-->
+        SELECT A.JOB_SEQ, A.USER_SEQ, A.UP_JOB_SEQ, A.TMPLT_JOB_SEQ, A.JOB_NM, A.JOB_DTL,
+               A.JOB_ST_DTTM, A.JOB_END_DTTM, A.JOB_ST_SD_TSTP, A.JOB_END_SD_TSTP,
+               A.PUBLIC_YN, A.PRGRS_RTO, A.NATN_CD, A.SYS_REG_USER,
+               A.SYS_REG_IP, A.SYS_REG_DT, A.SYS_UPD_USER, A.SYS_UPD_IP,
+               A.SYS_UPD_DT
+        FROM jts.jts_job A
+        WHERE A.USER_SEQ = #{userSeq}
+        AND STR_TO_DATE(SUBSTRING(JOB_ST_DTTM, 1, 8), '%Y%m%d')
+         = STR_TO_DATE(#{date}, '%Y-%m-%d')
+        ORDER BY A.USER_SEQ
+    </select>
+
+    <select id="findJtsJobById" resultMap="jtsJobFields">
+        SELECT A.JOB_SEQ, A.USER_SEQ, A.UP_JOB_SEQ, A.TMPLT_JOB_SEQ, A.JOB_NM, A.JOB_DTL,
+               A.JOB_ST_DTTM, A.JOB_END_DTTM, A.JOB_ST_SD_TSTP, A.JOB_END_SD_TSTP,
+               A.PUBLIC_YN, A.PRGRS_RTO, A.NATN_CD, A.SYS_REG_USER,
+               A.SYS_REG_IP, A.SYS_REG_DT, A.SYS_UPD_USER, A.SYS_UPD_IP,
+               A.SYS_UPD_DT
+        FROM jts.jts_job A
+        WHERE A.JOB_SEQ = #{jobSeq}
+        ORDER BY A.USER_SEQ
+        LIMIT 1
+    </select>
+
+    <select id="findOwnedJobTemplates" resultMap="jtsJobTemplateFields">
+        SELECT JOB_SEQ, USER_SEQ, UP_JOB_SEQ, COWORK_SEQ, JOB_NM, JOB_DTL, JOB_LOC,
+               JOB_ST_DT, JOB_END_DT, JOB_ST_DTTM, JOB_END_DTTM, JOB_SE_CD,
+               PUBLIC_YN, DAY_SE_APLY_DT,
+               REP_SE_CD, REP_SPCL_APLY_DT1, REP_SPCL_APLY_DT2, REP_SPCL_APLY_DT3,
+                IFNULL(JOB_APLY_YN, 'N') AS JOB_APLY_YN,
+               MON_IN_YN, TUE_IN_YN, WED_IN_YN, THU_IN_YN, FRI_IN_YN,
+               SAT_IN_YN, SUN_IN_YN, IFNULL(DAILY_IN_YN, 'N') AS DAILY_IN_YN,
+               MAIN_JOB_YN
+        FROM jts.jts_job_tmplt
+        WHERE USER_SEQ = #{userSeq}
+        ORDER BY CASE WHEN UP_JOB_SEQ = '0' THEN 0 ELSE 1 END,
+                 CAST(JOB_SEQ AS UNSIGNED)
+    </select>
+
+    <select id="existsJtsJobByTemplateAndDate" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM jts.jts_job
+            WHERE TMPLT_JOB_SEQ = #{templateJobSeq}
+              AND USER_SEQ = #{userSeq}
+              AND UP_JOB_SEQ = '0'
+              AND STR_TO_DATE(SUBSTRING(JOB_ST_DTTM, 1, 8), '%Y%m%d')
+                  = STR_TO_DATE(#{date}, '%Y-%m-%d')
+        )
+    </select>
+
+    <select id="existsAutoGenerationExclusion" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM jts.jts_job_auto_gen_exclude
+            WHERE JOB_SEQ = #{templateJobSeq}
+              AND USER_SEQ = #{userSeq}
+              AND APPLY_DT = #{date}
+        )
+    </select>
+
+    <insert id="insertAutoGenerationExclusion">
+        INSERT IGNORE INTO jts.jts_job_auto_gen_exclude (
+            USER_SEQ, JOB_SEQ, APPLY_DT
+        ) VALUES (
+            #{userSeq}, #{templateJobSeq}, #{date}
+        )
+    </insert>
+
+    <select id="existsJtsJobForUser" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM jts.jts_job A
+            WHERE A.JOB_SEQ = #{jobSeq}
+              AND (
+                  A.USER_SEQ = #{userId}
+                  OR EXISTS (
+                      SELECT 1
+                      FROM jts.jts_job_mbr m
+                      WHERE m.JOB_SEQ = A.JOB_SEQ
+                        AND m.USER_SEQ = #{userId}
+                        AND m.JOIN_YN = 'Y'
+                  )
+              )
+        )
+    </select>
+
+    <select id="findJtsJobMemberUserIds" resultType="long">
+        SELECT CAST(USER_SEQ AS UNSIGNED)
+        FROM jts.jts_job_mbr
+        WHERE JOB_SEQ = #{jobSeq} AND JOIN_YN = 'Y'
+        ORDER BY USER_SEQ
+    </select>
+
+    <select id="findChildJtsJobIds" resultType="string">
+        SELECT JOB_SEQ
+        FROM jts.jts_job
+        WHERE UP_JOB_SEQ = #{jobSeq}
+        ORDER BY CAST(JOB_SEQ AS UNSIGNED)
+    </select>
+
+    <insert id="insertJtsJobMember">
+        INSERT IGNORE INTO jts.jts_job_mbr (
+            JOB_SEQ, USER_SEQ, MBR_SE_CD, JOIN_YN,
+            SYS_REG_USER, SYS_REG_IP, SYS_REG_DT, SYS_UPD_USER, SYS_UPD_IP, SYS_UPD_DT
+        ) VALUES (
+            #{jobSeq}, #{userId}, '01', 'Y',
+            #{actorId}, #{remoteAddress}, NOW(), #{actorId}, #{remoteAddress}, NOW()
+        )
+    </insert>
+
+    <select id="findJtsJobByUserAndDateRange" resultMap="jtsJobFields">
+        SELECT A.JOB_SEQ, A.USER_SEQ, A.UP_JOB_SEQ, A.TMPLT_JOB_SEQ, A.JOB_NM, A.JOB_DTL,
+               A.JOB_ST_DTTM, A.JOB_END_DTTM, A.JOB_ST_SD_TSTP, A.JOB_END_SD_TSTP,
+               A.PUBLIC_YN, A.PRGRS_RTO, A.NATN_CD, A.SYS_REG_USER,
+               A.SYS_REG_IP, A.SYS_REG_DT, A.SYS_UPD_USER, A.SYS_UPD_IP,
+               A.SYS_UPD_DT
+        FROM jts.jts_job A
+        WHERE (
+              A.USER_SEQ = #{userId}
+              OR EXISTS (
+                  SELECT 1
+                  FROM jts.jts_job_mbr M
+                  WHERE M.JOB_SEQ = A.JOB_SEQ
+                    AND M.USER_SEQ = #{userId}
+                    AND M.JOIN_YN = 'Y'
+              )
+          )
+          AND (
+              (
+                  STR_TO_DATE(SUBSTRING(A.JOB_ST_DTTM, 1, 8), '%Y%m%d') &lt;= STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+                  AND STR_TO_DATE(
+                      SUBSTRING(COALESCE(NULLIF(A.JOB_END_DTTM, ''), A.JOB_ST_DTTM), 1, 8),
+                      '%Y%m%d'
+                  ) &gt;= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+              )
+              OR EXISTS (
+                  SELECT 1
+                  FROM jts.jts_job C
+                  WHERE C.USER_SEQ = A.USER_SEQ
+                    AND C.UP_JOB_SEQ = A.JOB_SEQ
+                    AND STR_TO_DATE(SUBSTRING(C.JOB_ST_DTTM, 1, 8), '%Y%m%d') &lt;= STR_TO_DATE(#{endDate}, '%Y-%m-%d')
+                    AND STR_TO_DATE(
+                        SUBSTRING(COALESCE(NULLIF(C.JOB_END_DTTM, ''), C.JOB_ST_DTTM), 1, 8),
+                        '%Y%m%d'
+                    ) &gt;= STR_TO_DATE(#{startDate}, '%Y-%m-%d')
+              )
+          )
+        <if test='!startDate.equals(endDate)'>
+            AND NOT EXISTS (SELECT 1 FROM JTS.JTS_JOB_TMPLT T WHERE A.TMPLT_JOB_SEQ = T.JOB_SEQ AND T.JOB_SE_CD='DS')
+        </if>
+        ORDER BY A.JOB_ST_DTTM ASC, A.SYS_REG_DT DESC
+    </select>
+    <insert id="insertJtsJob">
+        <selectKey keyProperty="job.jobSeq" resultType="java.lang.String" order="BEFORE">
+            SELECT CAST(COALESCE(MAX(CAST(JOB_SEQ AS UNSIGNED)), 0) + 1 AS CHAR)
+            FROM jts.jts_job
+        </selectKey>
+        INSERT INTO jts.jts_job (
+            JOB_SEQ, USER_SEQ, UP_JOB_SEQ, TMPLT_JOB_SEQ, JOB_NM, JOB_DTL, JOB_ST_DTTM, JOB_END_DTTM,
+            JOB_ST_SD_TSTP, JOB_END_SD_TSTP, PUBLIC_YN,
+            PRGRS_RTO, NATN_CD, SYS_REG_USER, SYS_REG_IP,
+            SYS_REG_DT, SYS_UPD_USER, SYS_UPD_IP, SYS_UPD_DT
+        )
+        VALUES
+        (
+            #{job.jobSeq}, #{job.userSeq}, #{job.upJobSeq}, #{job.tmpltJobSeq}, #{job.jobNm}, #{job.jobDtl}, #{job.jobStDttm},
+            #{job.jobEndDttm}, #{job.jobStSdTstp}, #{job.jobEndSdTstp}, #{job.publicYn},
+            #{job.prgrsRto}, #{job.natnCd},
+            #{job.sysRegUser}, #{job.sysRegIp}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'),
+            #{job.sysUpdUser}, #{job.sysUpdIp}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+        )
+    </insert>
+
+    <update id="updateJtsJobProgress">
+        UPDATE jts.jts_job
+        SET PRGRS_RTO = #{progress},
+            SYS_UPD_USER = #{ownerId},
+            SYS_UPD_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+        WHERE JOB_SEQ = #{jobSeq}
+          AND USER_SEQ = #{ownerId}
+    </update>
+
+    <update id="updateJtsJobDetails">
+        UPDATE jts.jts_job
+        SET JOB_NM = #{job.jobNm},
+            JOB_DTL = #{job.jobDtl},
+            JOB_ST_DTTM = #{job.jobStDttm},
+            JOB_END_DTTM = #{job.jobEndDttm},
+            JOB_ST_SD_TSTP = #{job.jobStSdTstp},
+            JOB_END_SD_TSTP = #{job.jobEndSdTstp},
+            NATN_CD = #{job.natnCd},
+            SYS_UPD_USER = #{ownerId},
+            SYS_UPD_DT = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+        WHERE JOB_SEQ = #{job.jobSeq}
+          AND USER_SEQ = #{ownerId}
+    </update>
+
+    <delete id="deleteJtsJobMembers">
+        DELETE FROM jts.jts_job_mbr
+        WHERE JOB_SEQ = #{jobSeq}
+    </delete>
+
+    <delete id="deleteScheduleTodosByJob">
+        DELETE FROM jts.jts_todo_job
+        WHERE JOB_SEQ = #{jobSeq}
+    </delete>
+
+    <delete id="deleteJtsJob">
+        DELETE FROM jts.jts_job
+        WHERE JOB_SEQ = #{jobSeq}
+          AND USER_SEQ = #{ownerId}
+    </delete>
+</mapper>

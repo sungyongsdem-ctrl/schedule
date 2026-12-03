@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.schedule.app.repository.PaymentInfoRepository">
+    <resultMap id="paymentFields" type="PaymentInfo">
+        <id column="id" property="id"/>
+        <result column="card_company" property="cardCompany"/>
+        <result column="card_number" property="cardNumber"/>
+        <result column="card_holder" property="cardHolder"/>
+        <association property="user" javaType="JtsUser">
+            <id column="user_id" property="userSeq"/>
+        </association>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="paymentFields">
+        SELECT id, user_id, card_company, card_number, card_holder
+        FROM payment_infos WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="payment.id" keyColumn="id">
+        INSERT INTO payment_infos (user_id, card_company, card_number, card_holder)
+        VALUES (#{payment.user.userSeq}, #{payment.cardCompany}, #{payment.cardNumber}, #{payment.cardHolder})
+    </insert>
+
+    <update id="update">
+        UPDATE payment_infos
+        SET card_company = #{payment.cardCompany}, card_number = #{payment.cardNumber},
+            card_holder = #{payment.cardHolder}
+        WHERE id = #{payment.id}
+    </update>
+</mapper>

@@ -1,8 +1,13 @@
 spring:
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/jts?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
-    username: ${SPRING_DATASOURCE_USERNAME:root}
-    password: ${SPRING_DATASOURCE_PASSWORD:1234}
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://db-4cdchp-kr.vpc-pub-cdb.ntruss.com:3306/jts?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8}
+    username: ${SPRING_DATASOURCE_USERNAME:jtsJobAdmin}
+    password: ${SPRING_DATASOURCE_PASSWORD:Quddkfl1!}
+#    url: jdbc:mysql://db-4cdchp-kr.vpc-pub-cdb.ntruss.com:3306/jts?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+#    username: jtsJobAdmin
+#    password: Quddkfl1!
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   flyway:
@@ -33,6 +38,16 @@ spring:
     multipart:
       max-file-size: 50MB
       max-request-size: 50MB
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS_ENABLE:true}
+      mail.smtp.starttls.required: ${MAIL_STARTTLS_REQUIRED:true}
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml

@@ -33,6 +33,14 @@ class ScheduleController(private val scheduleService: ScheduleService) {
     fun getSchedule(@AuthenticationPrincipal user: JtsUser, @PathVariable id: Long): ResponseEntity<ScheduleDto> =
         ResponseEntity.ok(scheduleService.getSchedule(id, user))
 
+    @PutMapping("/{id}")
+    fun updateSchedule(
+        @AuthenticationPrincipal user: JtsUser,
+        @PathVariable id: Long,
+        @RequestBody req: ScheduleEditRequest
+    ): ResponseEntity<ScheduleDto> =
+        ResponseEntity.ok(scheduleService.updateSchedule(id, user, req))
+
     @PostMapping("/{id}/invite")
     fun invite(
         @AuthenticationPrincipal user: JtsUser,
@@ -49,6 +57,15 @@ class ScheduleController(private val scheduleService: ScheduleService) {
     @DeleteMapping("/{id}")
     fun deleteSchedule(@AuthenticationPrincipal user: JtsUser, @PathVariable id: Long): ResponseEntity<Void> {
         scheduleService.deleteSchedule(id, user)
+        return ResponseEntity.noContent().build()
+    }
+
+    @DeleteMapping("/reset")
+    fun resetDay(
+        @AuthenticationPrincipal user: JtsUser,
+        @RequestParam date: String
+    ): ResponseEntity<Void> {
+        scheduleService.resetDay(user, date)
         return ResponseEntity.noContent().build()
     }
 }

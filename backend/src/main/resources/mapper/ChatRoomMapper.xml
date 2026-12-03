@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.schedule.app.repository.ChatRoomRepository">
+    <resultMap id="roomFields" type="ChatRoom">
+        <id column="CHAT_SEQ" property="id"/>
+        <result column="JOB_SEQ" property="jobSeq"/>
+        <result column="CREATED_AT" property="createdAt"/>
+    </resultMap>
+
+    <select id="findById" resultMap="roomFields">
+        SELECT CHAT_SEQ, JOB_SEQ, CREATED_AT
+        FROM jts.JTS_JOB_CHAT_ROOM
+        WHERE CHAT_SEQ = #{id}
+    </select>
+
+    <select id="findByJobSeq" resultMap="roomFields">
+        SELECT CHAT_SEQ, JOB_SEQ, CREATED_AT
+        FROM jts.JTS_JOB_CHAT_ROOM
+        WHERE JOB_SEQ = #{jobSeq}
+        ORDER BY CHAT_SEQ
+        LIMIT 1
+    </select>
+
+    <delete id="deleteByJobSeq">
+        DELETE FROM jts.JTS_JOB_CHAT_ROOM
+        WHERE JOB_SEQ = #{jobSeq}
+    </delete>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="room.id" keyColumn="CHAT_SEQ">
+
+        <selectKey keyProperty="chatSeq" resultType="java.lang.String" order="BEFORE">
+            SELECT CAST(COALESCE(MAX(CAST(CHAT_SEQ AS UNSIGNED)), 0) + 1 AS CHAR)
+            FROM jts.JTS_JOB_CHAT_ROOM
+        </selectKey>
+        INSERT INTO jts.JTS_JOB_CHAT_ROOM (
+            CHAT_SEQ, JOB_SEQ, PUBLIC_YN, SYS_REG_USER, SYS_REG_IP, SYS_REG_DT,
+            SYS_UPD_USER, SYS_UPD_IP, SYS_UPD_DT
+        )
+        VALUES (
+            #{chatSeq}, #{room.jobSeq}, 'Y', #{userId}, '127.0.0.1', CURRENT_DATE,
+            #{userId}, '127.0.0.1', CURRENT_DATE
+        )
+        ON DUPLICATE KEY UPDATE
+        SYS_UPD_DT = NOW()
+
+    </insert>
+</mapper>

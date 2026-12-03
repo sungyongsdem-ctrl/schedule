@@ -49,8 +49,12 @@ export default function ScheduleModal({ onClose, onCreated }: Props) {
     endDate: today,
     startTime: '09:00',
     endTime: '18:00',
-    recurringType: 'WEEKLY' as RecurringType,
+    recurringType: 'WR' as RecurringType,
     recurringEndDate: '',
+    recurringWeekdays: ['MON'] as string[],
+    repSpecialApplyDt1: '',
+    repSpecialApplyDt2: '',
+    repSpecialApplyDt3: '',
     location: '',
     color: COLORS[0],
   })
@@ -86,6 +90,25 @@ export default function ScheduleModal({ onClose, onCreated }: Props) {
   const handleSubmit = async () => {
     if (_hydrated && !isLoggedIn) { setError('로그인 후 일정을 만들 수 있습니다'); return }
     if (!form.title.trim()) { setError('제목을 입력하세요'); return }
+    if (form.type === 'RECURRING' && form.recurringType === 'WR' && form.recurringWeekdays.length === 0) {
+      setError('반복 요일을 하나 이상 선택하세요')
+      return
+    }
+    if (form.type === 'RECURRING' && ['MR', 'YR'].includes(form.recurringType)) {
+      const selectedDates = [
+        form.repSpecialApplyDt1,
+        form.repSpecialApplyDt2,
+        form.repSpecialApplyDt3,
+      ].filter((date) => date !== '')
+      if (selectedDates.length === 0) {
+        setError('반복 날짜를 하나 이상 선택하세요')
+        return
+      }
+      if (new Set(selectedDates).size !== selectedDates.length) {
+        setError('반복 날짜는 서로 다른 날짜로 선택하세요')
+        return
+      }
+    }
     setLoading(true)
     setError('')
     try {
@@ -97,6 +120,18 @@ export default function ScheduleModal({ onClose, onCreated }: Props) {
         endDate: form.type === 'DAILY' ? form.startDate : form.endDate,
         recurringType: form.type === 'RECURRING' ? form.recurringType : undefined,
         recurringEndDate: form.type === 'RECURRING' ? form.recurringEndDate : undefined,
+        recurringWeekdays: form.type === 'RECURRING' && form.recurringType === 'WR'
+          ? form.recurringWeekdays
+          : [],
+        repSpecialApplyDt1: form.type === 'RECURRING' && ['MR', 'YR'].includes(form.recurringType)
+          ? form.repSpecialApplyDt1.replaceAll('-', '')
+          : null,
+        repSpecialApplyDt2: form.type === 'RECURRING' && ['MR', 'YR'].includes(form.recurringType)
+          ? form.repSpecialApplyDt2.replaceAll('-', '')
+          : null,
+        repSpecialApplyDt3: form.type === 'RECURRING' && ['MR', 'YR'].includes(form.recurringType)
+          ? form.repSpecialApplyDt3.replaceAll('-', '')
+          : null,
       }
       await scheduleApi.create(payload)
       onCreated()
@@ -186,23 +221,6 @@ export default function ScheduleModal({ onClose, onCreated }: Props) {
           )}
           {step === 'form' ? (
             <div className="space-y-4">
-              {/* Type selector */}
-              <div className="grid grid-cols-2 gap-2">
-                {TYPE_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    onClick={() => set('type', option.value)}
-                    className={`p-3 rounded-xl text-left border-2 transition-all ${
-                      form.type === option.value ? 'border-sapphire-500 bg-sapphire-50' : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <p className={`text-sm font-semibold ${form.type === option.value ? 'text-sapphire-700' : 'text-gray-700'}`}>
-                      {t(option.label)}
-                    </p>
-                    <p className="text-[10px] text-gray-400 mt-0.5">{t(option.desc)}</p>
-                  </button>
-                ))}
-              </div>
 
               {/* Title */}
               <div>
@@ -273,21 +291,70 @@ export default function ScheduleModal({ onClose, onCreated }: Props) {
               {form.type === 'RECURRING' && (
                 <div className="space-y-3">
                   <div>
-                    <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('반복 주기')}</label>
-                    <div className="flex gap-2">
-                      {(['WEEKLY', 'MONTHLY', 'YEARLY'] as RecurringType[]).map((r) => (
-                        <button
-                          key={r}
-                          onClick={() => set('recurringType', r)}
-                          className={`flex-1 py-2 rounded-lg text-sm font-medium border-2 transition-all ${
-                            form.recurringType === r ? 'border-sapphire-500 bg-sapphire-50 text-sapphire-700' : 'border-gray-200 text-gray-600'
-                          }`}
-                        >
-                          {t(r === 'WEEKLY' ? '주간' : r === 'MONTHLY' ? '월간' : '연간')}
-                        </button>
-                      ))}
-                    </div>
+                    <label htmlFor="recurring-type" className="text-xs font-semibold text-gray-500 mb-1 block">{t('반복 구분')}</label>
+                    <select
+                      id="recurring-type"
+                      className="input-field"
+                      value={form.recurringType}
+                      onChange={(e) => set('recurringType', e.target.value)}
+                    >
+                      <option value="DR">{t('매일 반복')}</option>
+                      <option value="WR">{t('주간 반복')}</option>
+                      <option value="MR">{t('월간 반복')}</option>
+                      <option value="YR">{t('년간 반복')}</option>
+                    </select>
                   </div>
+
+                  {form.recurringType === 'WR' && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 mb-2">{t('반복 요일')}</p>
+                      <div className="grid grid-cols-7 gap-1">
+                        {[
+                          ['MON', '월'],
+                          ['TUE', '화'],
+                          ['WED', '수'],
+                          ['THU', '목'],
+                          ['FRI', '금'],
+                          ['SAT', '토'],
+                          ['SUN', '일'],
+                        ].map(([code, label]) => (
+                          <label key={code} className="flex cursor-pointer flex-col items-center gap-1 rounded-lg border border-gray-200 py-2 text-xs">
+                            <input
+                              type="checkbox"
+                              checked={form.recurringWeekdays.includes(code)}
+                              onChange={(e) => setForm((previous) => ({
+                                ...previous,
+                                recurringWeekdays: e.target.checked
+                                  ? [...previous.recurringWeekdays, code]
+                                  : previous.recurringWeekdays.filter((weekday) => weekday !== code),
+                              }))}
+                            />
+                            {label}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {['MR', 'YR'].includes(form.recurringType) && (
+                    <div>
+                      <p className="text-xs font-semibold text-gray-500 mb-2">
+                        {t(form.recurringType === 'MR' ? '월간 반복 날짜 (최대 3개)' : '년간 반복 날짜 (최대 3개)')}
+                      </p>
+                      <div className="grid grid-cols-3 gap-2">
+                        {(['repSpecialApplyDt1', 'repSpecialApplyDt2', 'repSpecialApplyDt3'] as const).map((field, index) => (
+                          <input
+                            key={field}
+                            type="date"
+                            aria-label={t('반복 날짜 {number}', { number: String(index + 1) })}
+                            className="input-field px-2 text-sm"
+                            value={form[field]}
+                            onChange={(e) => setForm((previous) => ({ ...previous, [field]: e.target.value }))}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div>
                     <label className="text-xs font-semibold text-gray-500 mb-1 block">{t('반복 종료일')}</label>
                     <input type="date" className="input-field" value={form.recurringEndDate} onChange={(e) => set('recurringEndDate', e.target.value)} />

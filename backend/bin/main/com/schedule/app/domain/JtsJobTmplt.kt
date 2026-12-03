@@ -1,0 +1,47 @@
+package com.schedule.app.domain
+
+import java.time.LocalDateTime
+
+
+data class JtsJobTmplt(
+    var jobSeq :  String? = null,
+    var userSeq :  String? = null,
+    var upJobSeq :  String? = null,
+    var coworkSeq :  String? = null,
+    var jobNm :  String? = null,
+    var jobDtl :  String? = null,
+    var jobLoc :  String? = null,
+    var jobSeCd :  String? = null,
+    var jobStDt :  String? = null,
+    var jobEndDt:  String? = null,
+    var jobStDttm :  String? = null,
+    var jobEndDttm :  String? = null,
+    var publicYn :  String? = null,
+    var weekSeCd :  String? = null,
+    var daySeAplyDt :  String? = null,
+    var repSeCd : String? = null,
+    var repSpclAplyDt1 : String? = null,
+    var repSpclAplyDt2 : String? = null,
+    var repSpclAplyDt3 : String? = null,
+    var jobAplyYn : String? = null,
+    var monInYn : String? = null,
+    var tueInYn : String? = null,
+    var wedInYn : String? = null,
+    var thuInYn : String? = null,
+    var friInYn : String? = null,
+    var satInYn :  String? = null,
+    var sunInYn :  String? = null,
+    var dailyInYn :  String? = null,
+    var prgrsRto :  String? = null,
+    var mainJobYn :  String? = null,
+    var sysRegUser :  String? = null,
+    var sysRegIp :  String? = null,
+    var sysRegDt :  String? = null,
+    var sysUpdUser :  String? = null,
+    var sysUpdIp :  String? = null,
+    var sysUpdDt :  String? = null,
+    var progress: Int? = null,
+    var sender: JtsUser = JtsUser(),
+    var messageType: MessageType = MessageType.TEXT,
+    var createdAt: LocalDateTime = LocalDateTime.now()
+)

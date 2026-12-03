@@ -1,5 +1,6 @@
 'use client'
 
+import type { DragEvent } from 'react'
 import { Schedule } from '@/types'
 import { format, parseISO } from 'date-fns'
 import { enUS, ko } from 'date-fns/locale'
@@ -10,6 +11,12 @@ interface Props {
   schedule: Schedule
   onSelect: () => void
   onRefresh: () => void
+  onEdit?: () => void
+  onDelete?: () => void
+  onTodos?: () => void
+  isDeleting?: boolean
+  onDragStart?: (event: DragEvent<HTMLDivElement>) => void
+  onDragEnd?: () => void
 }
 
 const TYPE_CONFIG = {
@@ -34,7 +41,16 @@ function getDaysRemainingUtc(endDate: string): number | null {
   return daysRemaining > 0 ? daysRemaining : null
 }
 
-export default function ScheduleCard({ schedule, onSelect }: Props) {
+export default function ScheduleCard({
+  schedule,
+  onSelect,
+  onEdit,
+  onDelete,
+  onTodos,
+  isDeleting = false,
+  onDragStart,
+  onDragEnd,
+}: Props) {
   const language = useLanguageStore((state) => state.language)
   const t = useTranslation()
   const dateLocale = language === 'ko' ? ko : enUS
@@ -44,7 +60,13 @@ export default function ScheduleCard({ schedule, onSelect }: Props) {
 
   return (
     <div
-      className="card p-4 cursor-pointer hover:shadow-md transition-all active:scale-[0.99]"
+      className={`card p-4 cursor-pointer hover:shadow-md transition-all active:scale-[0.99] ${
+        onDragStart ? 'cursor-grab active:cursor-grabbing' : ''
+      }`}
+      draggable={Boolean(onDragStart)}
+      title={onDragStart ? t('끌어서 시간 변경') : undefined}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
       onClick={onSelect}
     >
       <div className="flex items-start gap-3">
@@ -131,9 +153,51 @@ export default function ScheduleCard({ schedule, onSelect }: Props) {
           )}
         </div>
 
-        <svg className="w-5 h-5 text-gray-300 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
+        <div className="mt-1 flex shrink-0 items-center gap-1">
+          {onEdit && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                onEdit()
+              }}
+              className="rounded-lg px-2 py-1 text-xs font-medium text-sapphire-700 hover:bg-sapphire-50"
+              aria-label={t('일정 수정')}
+            >
+              {t('수정')}
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                onDelete()
+              }}
+              disabled={isDeleting}
+              className="rounded-lg px-2 py-1 text-xs font-medium text-sapphire-700 hover:bg-sapphire-50 disabled:opacity-50"
+              aria-label={t('일정 삭제')}
+            >
+              {t(isDeleting ? '삭제 중...' : '삭제')}
+            </button>
+          )}
+          {onTodos && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation()
+                onTodos()
+              }}
+              className="rounded-lg px-2 py-1 text-xs font-medium text-sapphire-700 hover:bg-sapphire-50"
+              aria-label={t('할일 관리')}
+            >
+              {t('할일')}
+            </button>
+          )}
+          <svg className="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </div>
       </div>
     </div>
   )

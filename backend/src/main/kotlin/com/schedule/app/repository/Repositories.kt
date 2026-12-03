@@ -27,6 +27,24 @@ interface UserRepository {
 
 interface ScheduleRepository {
     fun findJtsJobById(@Param("jobSeq") jobSeq: String): Optional<JtsJob>
+    fun findJtsJobByUserSeq(@Param("userSeq") userSeq: String,  date: String): List<JtsJob>
+    fun findOwnedJobTemplates(@Param("userSeq") userSeq: String): List<JtsJobTmplt>
+    fun existsAutoGenerationExclusion(
+        @Param("templateJobSeq") templateJobSeq: String,
+        @Param("userSeq") userSeq: String,
+        @Param("date") date: String
+    ): Boolean
+    fun insertAutoGenerationExclusion(
+        @Param("templateJobSeq") templateJobSeq: String,
+        @Param("userSeq") userSeq: String,
+        @Param("date") date: String
+    ): Int
+    fun existsJtsJobByTemplateAndDate(
+        @Param("templateJobSeq") templateJobSeq: String,
+        @Param("userSeq") userSeq: String,
+        @Param("date") date: String
+    ): Boolean
+    fun findChildJtsJobIds(@Param("jobSeq") jobSeq: String): List<String>
     fun existsJtsJobForUser(
         @Param("jobSeq") jobSeq: String,
         @Param("userId") userId: String
@@ -53,7 +71,12 @@ interface ScheduleRepository {
         @Param("ownerId") ownerId: String,
         @Param("progress") progress: Int
     ): Int
+    fun updateJtsJobDetails(
+        @Param("job") job: JtsJob,
+        @Param("ownerId") ownerId: String
+    ): Int
     fun deleteJtsJobMembers(@Param("jobSeq") jobSeq: String): Int
+    fun deleteScheduleTodosByJob(@Param("jobSeq") jobSeq: String): Int
     fun deleteJtsJob(@Param("jobSeq") jobSeq: String, @Param("ownerId") ownerId: String): Int
 }
 

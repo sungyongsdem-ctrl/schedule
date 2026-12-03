@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS jts_user_friend (
+    USER_SEQ INT(11) NOT NULL,
+    FRIEND_USER_SEQ INT(11) NOT NULL,
+    FRIEND_SE_CD VARCHAR(3),
+    SYS_REG_USER VARCHAR(20),
+    SYS_REG_IP VARCHAR(20),
+    SYS_REG_DT DATE,
+    SYS_UPD_USER VARCHAR(20),
+    SYS_UPD_IP VARCHAR(20),
+    SYS_UPD_DT DATE,
+    PRIMARY KEY (USER_SEQ, FRIEND_USER_SEQ)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO jts_user_friend (USER_SEQ, FRIEND_USER_SEQ, SYS_REG_DT, SYS_UPD_DT)
+SELECT f.user_id, f.friend_user_id, DATE(f.added_at), DATE(f.added_at)
+FROM friends f
+INNER JOIN jts_user owner ON owner.USER_SEQ = CAST(f.user_id AS CHAR)
+INNER JOIN jts_user friend ON friend.USER_SEQ = CAST(f.friend_user_id AS CHAR);

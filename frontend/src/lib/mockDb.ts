@@ -12,7 +12,7 @@ export const db = {
     {
       id: 1, title: '팀 주간 회의', description: '팀원 전체 참석 필수', type: 'RECURRING' as const,
       startDate: new Date().toISOString().slice(0,10), endDate: null, startTime: '10:00', endTime: '11:00',
-      recurringType: 'WEEKLY' as const, recurringEndDate: '2026-12-31', location: '3층 회의실', color: '#3b5bf7',
+      recurringType: 'WR' as const, recurringEndDate: '2026-12-31', recurringWeekdays: ['MON', 'WED', 'FRI'], location: '3층 회의실', color: '#3b5bf7',
       progress: null, createdById: 1,
       participantIds: [1, 2, 3], chatRoomId: 1,
       createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()

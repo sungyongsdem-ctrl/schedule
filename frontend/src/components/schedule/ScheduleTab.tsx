@@ -10,6 +10,7 @@ import { enUS, ko } from 'date-fns/locale'
 import { useLanguageStore } from '@/store/language'
 import { useTranslation } from '@/lib/i18n'
 import ScheduleList from './ScheduleList'
+import ScheduleDailyList from './ScheduleDailyList'
 import ScheduleModal from './ScheduleModal'
 import ChatDrawer from '../chat/ChatDrawer'
 
@@ -69,6 +70,17 @@ export default function ScheduleTab({ onUnauthenticated }: Props) {
   }, [viewMode, currentDate, setSchedules, sessionChecked])
 
   useEffect(() => { fetchSchedules() }, [fetchSchedules])
+
+  const resetSelectedDay = async () => {
+    if (viewMode !== 'DAY') return
+    const dateLabel = format(currentDate, 'yyyy-MM-dd')
+    if (!window.confirm(t('{date}에 생성된 일정을 모두 삭제할까요?', { date: dateLabel }))) return
+    try {
+      await scheduleApi.resetDay(dateLabel)
+      setSchedules([])
+      await fetchSchedules()
+    } catch {}
+  }
 
   const getHeaderLabel = () => {
     if (viewMode === 'DAY') {
@@ -163,14 +175,25 @@ export default function ScheduleTab({ onUnauthenticated }: Props) {
       <div className="gradient-sapphire text-white px-4 pt-12 pb-4">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-xl font-bold">{t('나의 일정')}</h1>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-          </button>
+          <div className="flex items-center gap-2">
+            {viewMode === 'DAY' && (
+              <button
+                type="button"
+                onClick={() => void resetSelectedDay()}
+                className="rounded-lg px-2 py-1.5 text-xs font-medium text-white/90 hover:bg-white/10"
+              >
+                {t('초기화')}
+              </button>
+            )}
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         {/* View mode selector */}
@@ -222,11 +245,19 @@ export default function ScheduleTab({ onUnauthenticated }: Props) {
 
       {/* Schedule List */}
       <div className="flex-1 overflow-y-auto px-4 py-3">
-        <ScheduleList
-          schedules={schedules}
-          onSelectSchedule={(s) => setChatSchedule(s)}
-          onRefresh={fetchSchedules}
-        />
+        {viewMode === 'DAY' ? (
+          <ScheduleDailyList
+            schedules={schedules}
+            onSelectSchedule={(s) => setChatSchedule(s)}
+            onRefresh={fetchSchedules}
+          />
+        ) : (
+          <ScheduleList
+            schedules={schedules}
+            onSelectSchedule={(s) => setChatSchedule(s)}
+            onRefresh={fetchSchedules}
+          />
+        )}
       </div>
 
       {showCreateModal && (

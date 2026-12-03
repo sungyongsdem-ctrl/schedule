@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.schedule.app.repository.ChatMessageRepository">
+    <resultMap id="userFields" type="JtsUser">
+        <id column="USER_SEQ" property="userSeq"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="USER_SE_CD" property="userSeCd"/>
+        <result column="USER_PWD" property="userPwd"/>
+        <result column="USER_NM" property="userNm"/>
+        <result column="BRDT" property="brdt"/>
+        <result column="MBL_TNENC" property="mblTnenc"/>
+        <result column="EMENC" property="emenc"/>
+        <result column="SYS_REG_DT" property="sysRegDt"/>
+        <result column="SYS_UPD_DT" property="sysUpdDt"/>
+    </resultMap>
+
+    <resultMap id="messageFields" type="ChatMessage">
+        <id column="CHAT_MSG_SEQ" property="id"/>
+        <result column="CHAT_CNTNT" property="content"/>
+        <result column="MESSAGE_TYPE" property="messageType"/>
+        <result column="FILE_URL" property="fileUrl"/>
+        <result column="FILE_NAME" property="fileName"/>
+        <result column="PROGRESS" property="progress"/>
+        <result column="CREATED_AT" property="createdAt"/>
+        <association property="sender" resultMap="userFields" columnPrefix="sender_"/>
+        <association property="chatRoom" javaType="ChatRoom" columnPrefix="room_">
+            <id column="CHAT_SEQ" property="id"/>
+            <result column="JOB_SEQ" property="jobSeq"/>
+        </association>
+    </resultMap>
+
+    <delete id="deleteByJobSeq">
+        DELETE FROM jts.JTS_JOB_CHAT_MSG
+        WHERE JOB_SEQ = #{jobSeq}
+    </delete>
+
+    <select id="findByChatRoomIdOrderByCreatedAtDesc" resultMap="messageFields">
+        SELECT m.CHAT_MSG_SEQ, m.CHAT_CNTNT, m.MESSAGE_TYPE, m.FILE_URL, m.FILE_NAME,
+               m.PROGRESS, m.CREATED_AT, sender.USER_SEQ AS sender_USER_SEQ,
+               sender.USER_ID AS sender_USER_ID, sender.USER_SE_CD AS sender_USER_SE_CD,
+               sender.USER_PWD AS sender_USER_PWD, sender.USER_NM AS sender_USER_NM,
+               sender.BRDT AS sender_BRDT, sender.MBL_TNENC AS sender_MBL_TNENC,
+               sender.EMENC AS sender_EMENC, sender.SYS_REG_DT AS sender_SYS_REG_DT,
+               sender.SYS_UPD_DT AS sender_SYS_UPD_DT,
+               room.CHAT_SEQ AS room_CHAT_SEQ, room.JOB_SEQ AS room_JOB_SEQ
+        FROM jts.JTS_JOB_CHAT_MSG m
+        INNER JOIN JTS.JTS_USER sender ON sender.USER_SEQ = m.SEND_USER_SEQ
+        INNER JOIN jts.JTS_JOB_CHAT_ROOM room ON room.CHAT_SEQ = m.CHAT_SEQ
+        WHERE m.CHAT_SEQ = #{chatRoomId}
+        ORDER BY m.CREATED_AT DESC, m.CHAT_MSG_SEQ DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="message.id" keyColumn="CHAT_MSG_SEQ">
+
+        <selectKey keyProperty="chatMsgSeq" resultType="java.lang.String" order="BEFORE">
+            SELECT CAST(COALESCE(MAX(CAST(CHAT_MSG_SEQ AS UNSIGNED)), 0) + 1 AS CHAR)
+            FROM jts.JTS_JOB_CHAT_MSG
+        </selectKey>
+        INSERT INTO jts.JTS_JOB_CHAT_MSG (
+            CHAT_MSG_SEQ, CHAT_SEQ, SEND_USER_SEQ, JOB_SEQ, CHAT_CNTNT, PUBLIC_YN, SYS_REG_USER, SYS_REG_IP, SYS_REG_DT,
+            SYS_UPD_USER, SYS_UPD_IP, SYS_UPD_DT
+        )
+        VALUES (
+            #{chatMsgSeq}, #{message.chatRoom.id}, #{message.sender.userSeq}, #{message.chatRoom.jobSeq},
+            #{message.content}, 'Y', #{message.sender.userSeq}, '127.0.0.1',
+            CURRENT_DATE, #{message.sender.userSeq}, '127.0.0.1', CURRENT_DATE
+        )
+    </insert>
+</mapper>

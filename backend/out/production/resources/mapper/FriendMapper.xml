@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.schedule.app.repository.FriendRepository">
+    <resultMap id="userFields" type="JtsUser">
+        <id column="USER_SEQ" property="userSeq"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="USER_SE_CD" property="userSeCd"/>
+        <result column="USER_PWD" property="userPwd"/>
+        <result column="USER_NM" property="userNm"/>
+        <result column="BRDT" property="brdt"/>
+        <result column="MBL_TNENC" property="mblTnenc"/>
+        <result column="HOME_TELNO" property="homeTelno"/>
+        <result column="HOME_ADDR" property="homeAddr"/>
+        <result column="HOME_ADDR_DTL" property="homeAddrDtl"/>
+        <result column="zip" property="zip"/>
+        <result column="EMENC" property="emenc"/>
+        <result column="SYS_REG_DT" property="sysRegDt"/>
+        <result column="SYS_UPD_DT" property="sysUpdDt"/>
+    </resultMap>
+    <resultMap id="friendFields" type="Friend">
+        <id column="id" property="id"/>
+        <result column="nickname" property="nickname"/>
+        <result column="added_at" property="addedAt"/>
+        <association property="user" javaType="JtsUser">
+            <id column="user_id" property="userSeq"/>
+        </association>
+        <association property="friendUser" resultMap="userFields" columnPrefix="friend_"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="friendFields">
+        SELECT CAST(f.FRIEND_USER_SEQ AS UNSIGNED) AS id,
+               f.USER_SEQ AS user_id,
+               CAST(j.USER_SEQ AS UNSIGNED) AS friend_USER_SEQ,
+               j.USER_ID AS friend_USER_ID,
+               j.USER_SE_CD AS friend_USER_SE_CD,
+               j.USER_PWD AS friend_USER_PWD,
+               j.USER_NM AS friend_USER_NM,
+               j.BRDT AS friend_BRDT,
+               j.MBL_TNENC AS friend_MBL_TNENC,
+               j.HOME_TELNO AS friend_HOME_TELNO,
+               j.HOME_ADDR AS friend_HOME_ADDR,
+               j.HOME_ADDR_DTL AS friend_HOME_ADDR_DTL,
+               j.ZIP AS friend_zip,
+               j.EMENC AS friend_EMENC,
+               j.SYS_REG_DT AS friend_SYS_REG_DT,
+               j.SYS_UPD_DT AS friend_SYS_UPD_DT,
+               CAST(COALESCE(f.SYS_REG_DT, NOW()) AS DATETIME) AS added_at
+        FROM jts_user_friend f
+        INNER JOIN jts_user j ON j.USER_SEQ = CAST(f.FRIEND_USER_SEQ AS CHAR)
+        WHERE f.USER_SEQ = #{userId}
+        UNION ALL
+        SELECT  CAST(f.USER_SEQ AS UNSIGNED)  AS id,
+                f.FRIEND_USER_SEQ AS user_id,
+                CAST(j.USER_SEQ AS UNSIGNED) AS friend_USER_SEQ,
+                j.USER_ID AS friend_USER_ID,
+                j.USER_SE_CD AS friend_USER_SE_CD,
+                j.USER_PWD AS friend_USER_PWD,
+                j.USER_NM AS friend_USER_NM,
+                j.BRDT AS friend_BRDT,
+                j.MBL_TNENC AS friend_MBL_TNENC,
+                j.HOME_TELNO AS friend_HOME_TELNO,
+                j.HOME_ADDR AS friend_HOME_ADDR,
+                j.HOME_ADDR_DTL AS friend_HOME_ADDR_DTL,
+                j.ZIP AS friend_zip,
+                j.EMENC AS friend_EMENC,
+                j.SYS_REG_DT AS friend_SYS_REG_DT,
+                j.SYS_UPD_DT AS friend_SYS_UPD_DT,
+                CAST(COALESCE(f.SYS_REG_DT, NOW()) AS DATETIME) AS added_at
+        FROM jts_user_friend f
+        INNER JOIN jts_user j ON j.USER_SEQ = CAST(f.USER_SEQ AS CHAR)
+        WHERE f.FRIEND_USER_SEQ = #{userId}
+        <!--ORDER BY f.SYS_REG_DT DESC, f.FRIEND_USER_SEQ-->
+    </select>
+
+    <select id="existsByUserIdAndFriendUserId" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM jts_user_friend
+            WHERE USER_SEQ = #{userId} AND FRIEND_USER_SEQ = #{friendUserId}
+        )
+    </select>
+
+    <insert id="insertJtsFriend">
+        INSERT INTO jts_user_friend (
+            USER_SEQ, FRIEND_USER_SEQ, SYS_REG_USER, SYS_REG_IP, SYS_REG_DT,
+            SYS_UPD_USER, SYS_UPD_IP, SYS_UPD_DT
+        ) VALUES (
+            #{userId}, #{friendUserId}, #{userId}, #{remoteAddress}, NOW(),
+            #{userId}, #{remoteAddress}, NOW()
+        )
+    </insert>
+
+    <delete id="deleteByUserIdAndFriendUserId">
+        DELETE FROM jts_user_friend
+        WHERE USER_SEQ = #{userId} AND FRIEND_USER_SEQ = #{friendUserId}
+    </delete>
+</mapper>

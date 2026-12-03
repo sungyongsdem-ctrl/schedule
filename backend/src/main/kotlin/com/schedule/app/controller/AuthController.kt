@@ -11,6 +11,18 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/auth")
 class AuthController(private val authService: AuthService) {
 
+    @GetMapping("/check-user-id")
+    fun checkUserId(@RequestParam userId: String): ResponseEntity<Map<String, Boolean>> =
+        ResponseEntity.ok(mapOf("available" to authService.isUserIdAvailable(userId)))
+
+    @PostMapping("/email/send-code")
+    fun sendEmailCode(@RequestBody req: SendEmailCodeRequest): ResponseEntity<Map<String, String>> =
+        ResponseEntity.ok(mapOf("message" to authService.sendEmailCode(req.email)))
+
+    @PostMapping("/email/verify-code")
+    fun verifyEmailCode(@RequestBody req: VerifyEmailCodeRequest): ResponseEntity<Map<String, String>> =
+        ResponseEntity.ok(mapOf("verificationToken" to authService.verifyEmailCode(req.email, req.code)))
+
     @PostMapping("/register")
     fun register(@RequestBody req: RegisterRequest): ResponseEntity<JtsUserDto> =
         ResponseEntity.ok(authService.register(req))

@@ -51,6 +51,8 @@ cd backend
 ./gradlew bootRun
 ```
 
+로컬 백엔드를 직접 `bootRun`할 때는 저장소 루트의 `.env`에 `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`를 설정합니다. 이때 DB 주소는 `localhost:3306`입니다. Docker Compose의 백엔드 컨테이너는 로컬 MySQL 컨테이너에 서비스 이름 `mysql`로 접속합니다. `.env.example`을 참고하되 실제 비밀번호가 Git에 커밋되지 않도록 주의하세요.
+
 ## 주요 기능
 
 ### 일정 탭 (Tab 1)
@@ -60,7 +62,8 @@ cd backend
 - 4가지 일정 유형: 일일, 기간(프로젝트), 반복, 특별
 
 ### 계획 탭 (Tab 2)
-- 나의 계획과 2단계 하위 계획을 트리 형태로 조회
+- 일일계획, 기간계획, 반복계획, 특별계획 탭별로 나의 계획과 2단계 하위 계획을 트리 형태로 조회
+- 최상위 계획 등록 시 계획 구분을 선택하고 하위 계획은 상위 계획의 구분을 따름
 - 최상위 계획 및 하위 계획 추가, 계획명/기간 수정
 - 상위 계획 삭제 시 하위 계획도 함께 삭제
 - 계획 데이터는 `JTS_JOB_TMPLT`에 저장
@@ -94,6 +97,10 @@ cd backend
 | PUT | /api/auth/password | 비밀번호 변경 |
 | GET | /api/schedules | 일정 목록 |
 | POST | /api/schedules | 일정 생성 |
+| GET | /api/schedules/{id}/todos | 일정의 내 할일 목록 |
+| POST | /api/schedules/{id}/todos | 계획 할일 추가 (그룹 선택 시 하위 할일 추가) |
+| PATCH | /api/schedules/{id}/todos/{todoJobSeq} | 할일 완료 상태 수정 |
+| DELETE | /api/schedules/{id}/todos/{todoJobSeq} | 일정 할일 삭제 |
 | POST | /api/schedules/{id}/invite | 친구를 `JTS_JOB_MBR` 일정 참여자로 추가 |
 | PUT | /api/schedules/{id}/progress | 진행률 업데이트 |
 | GET | /api/chat/rooms/{id}/messages | 메시지 조회 |

@@ -8,9 +8,13 @@ data class RegisterRequest(
     val userId: String,
     val userSeCd: String,
     val password: String,
-    val userNm: String
+    val userNm: String,
+    val email: String?,
+    val emailVerificationToken: String?
 )
 data class LoginRequest(val userId: String, val password: String)
+data class SendEmailCodeRequest(val email: String)
+data class VerifyEmailCodeRequest(val email: String, val code: String)
 data class LoginResponse(val token: String, val user: JtsUserDto)
 data class ChangePasswordRequest(val currentPassword: String, val newPassword: String)
 data class UpdateProfileRequest(
@@ -130,6 +134,10 @@ data class ScheduleRequest(
     val timeZone: String,
     val recurringType: RecurringType?,
     val recurringEndDate: String?,
+    val recurringWeekdays: List<String> = emptyList(),
+    val repSpecialApplyDt1: String? = null,
+    val repSpecialApplyDt2: String? = null,
+    val repSpecialApplyDt3: String? = null,
     val location: String?,
     val color: String?,
     val invitedUserIds: List<Long> = emptyList(),
@@ -143,6 +151,8 @@ data class JtsJobTmplt(
     val upJobSeq : String?,
     val coworkSeq : String?,
     val jobNm : String?,
+    val jobDtl : String?,
+    val jobLoc : String?,
     val jobStDt : String?,
     val jobEndDt : String?,
     val jobStDttm : String?,
@@ -150,6 +160,16 @@ data class JtsJobTmplt(
     val publicYn : String?,
     val weekSeCd : String?,
     val daySeAplyDt : String?,
+    val repSeCd : String?,
+    val repSpclAplyDt1 : String?,
+    val repSpclAplyDt2 : String?,
+    val repSpclAplyDt3 : String?,
+    val jobAplyYn : String?,
+    val monInYn : String?,
+    val tueInYn : String?,
+    val wedInYn : String?,
+    val thuInYn : String?,
+    val friInYn : String?,
     val satInYn : String?,
     val sunInYn : String?,
     val prgrsRto : String?,
@@ -165,6 +185,13 @@ data class JtsJobTmplt(
 
 data class InviteRequest(val userIds: List<Long>)
 data class ProgressRequest(val progress: Int)
+data class ScheduleEditRequest(
+    val title: String,
+    val description: String?,
+    val startTime: String,
+    val endTime: String,
+    val timeZone: String
+)
 
 data class ScheduleDto(
     val id: Long,
@@ -178,6 +205,10 @@ data class ScheduleDto(
     val endTime: String?,
     val recurringType: RecurringType?,
     val recurringEndDate: String?,
+    val recurringWeekdays: List<String> = emptyList(),
+    val repSpecialApplyDt1: String?,
+    val repSpecialApplyDt2: String?,
+    val repSpecialApplyDt3: String?,
     val location: String?,
     val color: String?,
     val progress: Int?,
@@ -186,6 +217,26 @@ data class ScheduleDto(
     val chatRoomId: Long?,
     val createdAt: String,
     val updatedAt: String
+)
+
+data class AddScheduleTodoRequest(
+    val todoTmpltJobSeq: String,
+    val todoJobSeq: String
+)
+
+data class UpdateScheduleTodoRequest(val cmpltYn: String)
+
+data class ScheduleTodoDto(
+    val jobSeq: String,
+    val todoJobSeq: String,
+    val upTodoJobSeq: String,
+    val todoJobSeCd: String,
+    val todoTitle: String,
+    val todoTmpltJobSeq: String?,
+    val tmpltTodoJobSeq: String?,
+    val todoGroupTitle: String?,
+    val todoOrd: Int,
+    val cmpltYn: String
 )
 
 // Chat

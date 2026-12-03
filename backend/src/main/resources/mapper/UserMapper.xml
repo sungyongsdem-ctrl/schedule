@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.schedule.app.repository.UserRepository">
+    <resultMap id="jtsUserFields" type="JtsUser">
+        <id column="USER_SEQ" property="userSeq"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="USER_SE_CD" property="userSeCd"/>
+        <result column="USER_PWD" property="userPwd"/>
+        <result column="USER_NM" property="userNm"/>
+        <result column="BRDT" property="brdt"/>
+        <result column="MBL_TNENC" property="mblTnenc"/>
+        <result column="HOME_TELNO" property="homeTelno"/>
+        <result column="OFFICE_TELNO" property="officeTelno"/>
+        <result column="FAX_NO" property="faxNo"/>
+        <result column="HOME_ADDR" property="homeAddr"/>
+        <result column="HOME_ADDR_DTL" property="homeAddrDtl"/>
+        <result column="ZIP" property="zip"/>
+        <result column="CVAL" property="cval"/>
+        <result column="DVAL" property="dval"/>
+        <result column="REG_DT" property="regDt"/>
+        <result column="EMENC" property="emenc"/>
+        <result column="LOCK_AT" property="lockAt"/>
+        <result column="LOCK_CNT" property="lockCnt"/>
+        <result column="LOCK_LAST_PNTTM" property="lockLastPnttm"/>
+        <result column="START_TELNO" property="startTelno"/>
+        <result column="MIDDLE_TELNO" property="middleTelno"/>
+        <result column="END_TELNO" property="endTelno"/>
+        <result column="USE_YN" property="useYn"/>
+        <result column="SYS_REG_USER" property="sysRegUser"/>
+        <result column="SYS_REG_IP" property="sysRegIp"/>
+        <result column="SYS_REG_DT" property="sysRegDt"/>
+        <result column="SYS_UPD_USER" property="sysUpdUser"/>
+        <result column="SYS_UPD_IP" property="sysUpdIp"/>
+        <result column="SYS_UPD_DT" property="sysUpdDt"/>
+    </resultMap>
+
+    <resultMap id="jtsCredentials" type="JtsUserCredentials">
+        <id column="USER_SEQ" property="userSeq"/>
+        <result column="USER_PWD" property="password"/>
+    </resultMap>
+
+    <select id="findById" resultMap="jtsUserFields">
+        SELECT *
+        FROM jts_user
+        WHERE USER_SEQ = #{id} AND USE_YN = 'Y'
+    </select>
+
+    <select id="findByPhone" resultMap="jtsUserFields">
+        SELECT *
+        FROM jts_user
+        WHERE (MBL_TNENC = #{phone} OR HOME_TELNO = #{phone}) AND USE_YN = 'Y'
+        ORDER BY USER_SEQ
+        LIMIT 1
+    </select>
+
+    <select id="findJtsUsersByNameOrId" resultMap="jtsUserFields">
+        SELECT *
+        FROM jts_user
+        WHERE USER_SEQ &lt;&gt; #{currentUserSeq}
+          AND USE_YN = 'Y'
+          AND (USER_NM LIKE CONCAT('%', #{keyword}, '%')
+               OR USER_ID LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY USER_NM, USER_ID
+        LIMIT 50
+    </select>
+
+    <select id="findJtsUserBySeq" resultMap="jtsUserFields">
+        SELECT *
+        FROM jts_user
+        WHERE USER_SEQ = #{userSeq} AND USE_YN = 'Y'
+    </select>
+
+    <select id="existsJtsUserId" resultType="boolean">
+        SELECT EXISTS(SELECT 1 FROM jts_user WHERE USER_ID = #{userId})
+    </select>
+
+    <select id="findJtsCredentialsByUserId" resultMap="jtsCredentials">
+        SELECT USER_SEQ, USER_PWD
+        FROM jts_user
+        WHERE USER_ID = #{userId} AND USE_YN = 'Y'
+    </select>
+
+    <select id="findJtsCredentialsByUserSeq" resultMap="jtsCredentials">
+        SELECT USER_SEQ, USER_PWD
+        FROM jts_user
+        WHERE USER_SEQ = #{userSeq} AND USE_YN = 'Y'
+    </select>
+
+    <update id="updateJtsPassword">
+        UPDATE jts_user
+        SET USER_PWD = #{password}, SYS_UPD_DT = NOW()
+        WHERE USER_SEQ = #{userSeq}
+    </update>
+
+    <insert id="insertJtsUser">
+        <selectKey keyProperty="user.userSeq" resultType="long" order="BEFORE">
+            SELECT COALESCE(MAX(USER_SEQ), 0) + 1
+            FROM jts_user
+        </selectKey>
+        INSERT INTO jts_user (
+            USER_SEQ,
+            USER_ID, USER_SE_CD, USER_PWD, USER_NM, BRDT, MBL_TNENC,
+            HOME_TELNO, OFFICE_TELNO, FAX_NO, HOME_ADDR, HOME_ADDR_DTL, ZIP,
+            CVAL, DVAL, REG_DT, EMENC, LOCK_AT, LOCK_CNT, LOCK_LAST_PNTTM,
+            START_TELNO, MIDDLE_TELNO, END_TELNO, USE_YN, SYS_REG_USER,
+            SYS_REG_IP, SYS_REG_DT, SYS_UPD_USER, SYS_UPD_IP, SYS_UPD_DT
+        ) VALUES (
+            #{user.userSeq}, #{user.userId}, #{user.userSeCd}, #{user.userPwd}, #{user.userNm}, #{user.brdt}, #{user.mblTnenc},
+            #{user.homeTelno}, #{user.officeTelno}, #{user.faxNo}, #{user.homeAddr}, #{user.homeAddrDtl}, #{user.zip},
+            #{user.cval}, #{user.dval}, DATE_FORMAT(NOW(), '%Y%m%d%H%i%s'), #{user.emenc},
+            'N', 0, NOW(), #{user.startTelno}, #{user.middleTelno}, #{user.endTelno},
+            'Y', #{user.userId}, '127.0.0.1', NOW(), #{user.userId}, '127.0.0.1', NOW()
+        )
+    </insert>
+
+    <update id="updateJtsProfile">
+        UPDATE jts_user
+        SET USER_NM = #{user.userNm},
+            BRDT = #{user.brdt},
+            MBL_TNENC = #{user.mblTnenc},
+            HOME_TELNO = #{user.homeTelno},
+            HOME_ADDR = #{user.homeAddr},
+            HOME_ADDR_DTL = #{user.homeAddrDtl},
+            ZIP = #{user.zip},
+            EMENC = #{user.emenc},
+            SYS_UPD_USER = #{user.userId},
+            SYS_UPD_IP = '127.0.0.1',
+            SYS_UPD_DT = NOW()
+        WHERE USER_SEQ = #{user.userSeq}
+    </update>
+
+    <select id="existsByPhone" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM jts_user
+            WHERE MBL_TNENC = #{phone} OR HOME_TELNO = #{phone}
+        )
+    </select>
+
+    <select id="findAllById" resultMap="jtsUserFields">
+        SELECT *
+        FROM jts_user
+        WHERE USER_SEQ IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+          AND USE_YN = 'Y'
+    </select>
+</mapper>

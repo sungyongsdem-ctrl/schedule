@@ -1,6 +1,9 @@
 export type ScheduleType = 'DAILY' | 'PERIOD' | 'RECURRING' | 'SPECIAL'
-export type RecurringType = 'WEEKLY' | 'MONTHLY' | 'YEARLY'
+export type RecurringType = 'DR' | 'WR' | 'MR' | 'YR'
 export type ViewMode = 'DAY' | 'WEEK' | 'MONTH'
+export type JobTemplateType = 'DS' | 'PS' | 'RS' | 'SS'
+export type PlanViewMode = 'DS' | 'PS' | 'RS' | 'TODO'
+export type TodoJobType = 'G' | 'T'
 
 export interface User {
   id: number
@@ -30,6 +33,10 @@ export interface Schedule {
   endTime?: string
   recurringType?: RecurringType
   recurringEndDate?: string
+  recurringWeekdays?: string[]
+  repSpecialApplyDt1?: string | null
+  repSpecialApplyDt2?: string | null
+  repSpecialApplyDt3?: string | null
   location?: string
   color?: string
   createdBy: User
@@ -108,6 +115,9 @@ export interface JobTemplate {
   UP_JOB_SEQ: string | number
   COWORK_SEQ: string | number
   JOB_NM: string
+  JOB_DTL?: string
+  JOB_LOC?: string
+  JOB_SE_CD: JobTemplateType
   JOB_ST_DT: string
   JOB_END_DT: string
   JOB_ST_DTTM: string
@@ -117,6 +127,40 @@ export interface JobTemplate {
   DAY_SE_APLY_DT: string
   SAT_IN_YN: string
   SUN_IN_YN: string
-  PRGRS_RTO: string
+  DAILY_IN_YN: string
+  REP_SE_CD?: 'DR' | 'WR' | 'MR' | 'YR' | ''
+  REP_SPCL_APLY_DT1?: string
+  REP_SPCL_APLY_DT2?: string
+  REP_SPCL_APLY_DT3?: string
+  JOB_APLY_YN?: 'Y' | 'N'
+  MON_IN_YN?: string
+  TUE_IN_YN?: string
+  WED_IN_YN?: string
+  THU_IN_YN?: string
+  FRI_IN_YN?: string
   MAIN_JOB_YN: string
+}
+
+export interface TodoTemplate {
+  JOB_SEQ: string | number
+  USER_SEQ: string | number
+  TODO_JOB_SEQ: string | number
+  UP_TODO_JOB_SEQ: string | number
+  TODO_JOB_SE_CD: TodoJobType
+  TODO_JOB_TITLE: string
+  TODO_RATIO: number | string
+  TODO_ORD: number | string
+}
+
+export interface ScheduleTodo {
+  jobSeq: string
+  todoJobSeq: string
+  upTodoJobSeq: string
+  todoJobSeCd: TodoJobType
+  todoTitle: string
+  todoTmpltJobSeq: string | null
+  tmpltTodoJobSeq: string | null
+  todoGroupTitle: string | null
+  todoOrd: number
+  cmpltYn: 'Y' | 'N'
 }
